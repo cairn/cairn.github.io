@@ -45,6 +45,9 @@
         --code-ink: #f0ece8;
         --dot-back: #b3543a;
         --dot-front: #f0a58c;
+        --mark-base: #a8553c;
+        --mark-mid: #d97757;
+        --mark-cap: #f6e3d3;
       }
       @media (prefers-color-scheme: light) {
         :root {
@@ -61,6 +64,8 @@
           --accent-hover: #e58a6b;
           --code-bg: #181c23;
           --code-ink: #f0ece8;
+          --mark-base: #e8a68e;
+          --mark-cap: #181c23;
         }
       }
       * { box-sizing: border-box; }
@@ -409,10 +414,12 @@
       <header class="site-head">
         <a class="brand" href="#top" aria-label="Cairn Software, back to the top">
           <svg width="44" height="28" viewBox="0 0 46 28" aria-hidden="true">
-            <g fill="#d97757">
-              <circle cx="23" cy="3.5" r="3"/>
-              <circle cx="14" cy="12.5" r="3"/><circle cx="23" cy="12.5" r="3"/><circle cx="32" cy="12.5" r="3"/>
-              <circle cx="5" cy="21.5" r="3"/><circle cx="14" cy="21.5" r="3"/><circle cx="23" cy="21.5" r="3"/><circle cx="32" cy="21.5" r="3"/><circle cx="41" cy="21.5" r="3"/>
+            <circle cx="23" cy="4.07" r="3.75" fill="var(--mark-cap)"/>
+            <g fill="var(--mark-mid)">
+              <circle cx="14" cy="13.5" r="3.2"/><circle cx="23" cy="13.5" r="3.2"/><circle cx="32" cy="13.5" r="3.2"/>
+            </g>
+            <g fill="var(--mark-base)">
+              <circle cx="5" cy="22.5" r="3.2"/><circle cx="14" cy="22.5" r="3.2"/><circle cx="23" cy="22.5" r="3.2"/><circle cx="32" cy="22.5" r="3.2"/><circle cx="41" cy="22.5" r="3.2"/>
             </g>
           </svg>
           <span class="wordmark">Cairn</span>
@@ -536,10 +543,12 @@
       <footer class="site-foot">
         <span class="foot-brand">
           <svg width="29" height="18" viewBox="0 0 46 28" aria-hidden="true">
-            <g fill="#d97757">
-              <circle cx="23" cy="3.5" r="3"/>
-              <circle cx="14" cy="12.5" r="3"/><circle cx="23" cy="12.5" r="3"/><circle cx="32" cy="12.5" r="3"/>
-              <circle cx="5" cy="21.5" r="3"/><circle cx="14" cy="21.5" r="3"/><circle cx="23" cy="21.5" r="3"/><circle cx="32" cy="21.5" r="3"/><circle cx="41" cy="21.5" r="3"/>
+            <circle cx="23" cy="4.07" r="3.75" fill="var(--mark-cap)"/>
+            <g fill="var(--mark-mid)">
+              <circle cx="14" cy="13.5" r="3.2"/><circle cx="23" cy="13.5" r="3.2"/><circle cx="32" cy="13.5" r="3.2"/>
+            </g>
+            <g fill="var(--mark-base)">
+              <circle cx="5" cy="22.5" r="3.2"/><circle cx="14" cy="22.5" r="3.2"/><circle cx="23" cy="22.5" r="3.2"/><circle cx="32" cy="22.5" r="3.2"/><circle cx="41" cy="22.5" r="3.2"/>
             </g>
           </svg>
           © 2026 Cairn Software

@@ -172,10 +172,22 @@
     /* a pinned thing at the lower edge would bring the flat colour back */ .rehearsal { bottom: 60px; }
   }
 }
-/* above the first line and below the last one there is no page, only its ground: the picture comes out of that colour, and goes back into it */
+/* Above the first line and below the last one there is no page, only its ground. It shows behind the clock while the page is at its top, and at both ends when the page is pulled past them and springs back.
+   So on a phone the ground has the colour of the sky at that height (row -137 of the first picture, the same on every iPhone held upright; on its side the page begins lower in the sky, about row 0), and the page's last lines go over into it */
 @supports (-webkit-touch-callout: none) {
+  @media screen {
+    :root { --zenith: #1b1940; background: var(--zenith); }
+    .hero { --sky: linear-gradient(var(--zenith) var(--above), #1c2264 60%, #15143f); }
+    .ground { background: linear-gradient(#1d1028 calc(100% - 120px), var(--zenith)); }
+  }
+  @media screen and (orientation: landscape) { :root { --zenith: #27275b; } }
+}
+/* the stars and their river come out of that ground softly. This lies in the stage, not beside it: Safari cuts whatever does not move by itself off at the page's first line, but not the stage, and then the bare sky stands in the gap.
+   It leaves with the page, on the same clock as the stage, so the two never part */
+@supports (display: grid-lanes) and (animation-timeline: view()) and (-webkit-touch-callout: none) {
   @media screen and (max-width: 600px) {
-    .hero > .set::before { content: ""; position: absolute; z-index: -1; inset: -120px 0 auto; height: 270px; pointer-events: none; background: linear-gradient(var(--night) 45%, rgb(11 10 38 / .72) 60%, rgb(11 10 38 / .3) 80%, rgb(11 10 38 / 0)); }
-    .ground { background: linear-gradient(#1d1028 calc(100% - 120px), var(--night)); }
+    [data-story] .hero .stage::before { --soft-: 60px; content: ""; position: absolute; inset: 0 0 auto; height: calc(var(--above) + var(--soft-)); pointer-events: none; background: linear-gradient(var(--zenith) var(--above), rgb(27 25 64 / .5) calc(var(--above) + var(--soft-) / 2), rgb(27 25 64 / 0));
+      animation: leave linear both; animation-timeline: --walk; animation-range: exit-crossing 0% exit-crossing calc(var(--above) + var(--soft-)); }
+    @keyframes leave { to { translate: 0 -100%; } }
   }
 }

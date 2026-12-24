@@ -1,4 +1,4 @@
-import{n as xA,C as YA,q as wA,G as TA,l as bB,u as fB,v as N,T as AB,K as rB,x as KB,W as mB,A as HB,H as GB,c as Z,m as x,y as MB,p as PB,h as BB,r as QA,j as gB,k as cB,z as lB,N as nB}from"./index-AF_vg4se.js";const z=`#version 300 es
+import{n as xA,C as YA,q as wA,G as TA,l as bB,u as fB,v as N,T as AB,K as rB,x as KB,W as mB,A as HB,H as GB,c as Z,m as x,y as MB,p as PB,h as BB,r as QA,j as gB,k as cB,z as lB,N as nB}from"./index-CCbRZICn.js";const z=`#version 300 es
 precision highp float; precision highp int; precision highp sampler3D;
 `,kA=`const float B4[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
 float bay(vec2 a){ ivec2 i=ivec2(mod(a,4.)); return (B4[i.y*4+i.x]+.5)/16.; }

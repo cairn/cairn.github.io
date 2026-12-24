@@ -12,10 +12,9 @@ export const SOURCES: Source[] = [
   { name: "Wafer", flame: "#ff7fb0", goes: to("Wafer"), how: "New in 0.5.0." },
   { name: "CLIProxyAPI", flame: "#d48cff", goes: "What the model reads goes through your proxy to the account behind it.", how: "You run the proxy yourself." },
   { name: "Your own endpoint", flame: "#7fe8ff", goes: to("the address you enter"), how: "Any server that speaks the OpenAI or Anthropic format." },
-  { name: "Ollama", flame: "#ff8a3c", local: true, goes: HERE, how: "No key, no account." },
-  { name: "llama.cpp", flame: "#ff6a4d", local: true, goes: HERE, how: "No key, no account." },
+  { name: "Ollama or llama.cpp", flame: "#ff8a3c", local: true, goes: HERE, how: "No key, no account." },
 ];
 /** the two groups of the page, and the three the light stops at by itself: one with a key, one with a sign-in, one on your own machine */
 export const GROUPS = [{ head: "Goes to the provider", of: SOURCES.flatMap((s, i) => (s.local ? [] : [i])) }, { head: "Stays on your machine", of: SOURCES.flatMap((s, i) => (s.local ? [i] : [])) }] as const;
-export const SHOWN = [0, 1, SOURCES.findIndex((s) => s.name === "Ollama")] as const;
+export const SHOWN = [0, 1, SOURCES.findIndex((s) => s.local)] as const;
 export const KEYS = "Keys you enter in Cairn are saved in your system keychain, not in a plain text file.";

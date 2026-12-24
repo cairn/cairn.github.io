@@ -1,4 +1,3 @@
-import { NEXT, VERSION } from "./version";
 /* Eight calls and what happens to them. Six follow from what Cairn's changelog and wiki say about plan mode, the sandbox and repositories whose settings start commands.
    The two about the build follow from "Build commands need a trusted workspace" and "ask for approval unless the project is trusted" in the changelog.
    There are three outcomes and no more, in these words everywhere. */
@@ -22,8 +21,3 @@ export const RULES = [
   { word: "ask", says: "stops for you" },
   { word: "deny", says: "never runs" },
 ] as const;
-
-export const ISSUE = {
-  head: `Known issue in ${VERSION}`,
-  body: `In two cases a call that should ask runs without asking. A fix is planned for ${NEXT}. Until then, take care with repositories and pages you don’t trust.`,
-};

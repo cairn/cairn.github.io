@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { CALLS, ISSUE, RULES, SAYS } from "../data/calls";
+import { CALLS, RULES, SAYS } from "../data/calls";
 import { LINKS } from "../data/links";
 import { KNOCKS, STORY, reached } from "../data/story";
 import { useStill } from "../parts/motion";
@@ -42,7 +42,6 @@ export function Control() {
         <Slab className="rules" seed={27} data-keep data-cue="terms"><p>New sessions start in Auto. It decides call by call and can block one outright. Or set a rule for each tool:{" "}
           {RULES.map((r, i) => <span key={r.word}><code>{r.word}</code> {r.says}{i < RULES.length - 1 ? ", " : ". "}</span>)}
           <a href={LINKS.config}>How to set rules</a></p></Slab>
-        <Slab className="issue" seed={31} data-keep data-cue="terms"><h3>{ISSUE.head}</h3><p>{ISSUE.body}</p></Slab>
       </div>
     </Stage>
   );

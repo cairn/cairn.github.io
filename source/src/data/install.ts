@@ -17,8 +17,8 @@ export type Way = keyof typeof INSTALL;
 export const THEN = ["cd your-project", "cairn"] as const;
 
 /** What somebody should know before the first run. The third text is a link in the page */
-export const BEFORE: { head: string; body: string; link?: { name: string; to: "control" | "changelog" } }[] = [
-  { head: `It is ${VERSION}, not 1.0.`, body: "It is early and changes often. It has a", link: { name: "known issue with approvals", to: "control" } },
+export const BEFORE: { head: string; body: string; link?: { name: string; to: "changelog" } }[] = [
+  { head: `It is ${VERSION}, not 1.0.`, body: "It is early and changes often." },
   { head: "It is closed source.", body: "You may download the official builds and run them on your own machine." },
   { head: "You bring the model.", body: "A key, a sign-in, or a model that runs on your own machine." },
   { head: "A model can be wrong.", body: "Read the diff before you ship it." },

@@ -66,7 +66,7 @@
   [data-story] .calls { grid-area: 1 / 1; align-content: center; } [data-story] .calls + .calls { grid-area: 1 / 3; }
   [data-story] .call em { display: none; } [data-story] .call[data-now]::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: var(--px); background: var(--fire); } [data-story] .call[data-now] b { color: var(--fire); }
   [data-story] .answer { grid-area: 2 / 1 / 3 / -1; display: grid; padding-top: 14px; min-height: 100px; } [data-story] .answer p { grid-area: 1 / 1; opacity: 0; pointer-events: none; } [data-story] .answer p[data-now] { opacity: 1; pointer-events: auto; }
-  [data-story] .rules { grid-area: 1 / 1; margin: 0; } [data-story] .issue { grid-area: 1 / 3; align-self: center; margin-block: 0; }
+  [data-story] .rules { grid-area: 1 / 1; margin: 0; }
 
   /* 4. the valley */
   [data-story] .keepgoing h2 { font-size: min(calc((100vw - 2 * var(--m)) / 13.9), 11svh); } [data-story] .keepgoing .head p { margin-top: min(16px, 1.6svh); }
@@ -89,7 +89,7 @@
   @media (max-height: 820px) and (min-width: 901px) {
     [data-story] .agent .set { --stone: 15px; } [data-story] .laid { height: 12px; padding: 0; } [data-story] .laid > :not(canvas) { display: none; } [data-story] { --top: 76px; --foot: 24px; }
     [data-story] .job { padding: 14px 20px 14px; } [data-story] .job h3 { font-size: 21px; } [data-story] .job .note, [data-story] .job .lines { font-size: 15px; } [data-story] .job .lines { margin-top: 10px; } [data-story] .term { padding-block: 14px; } [data-story] .term .lines { font-size: 15px; line-height: 1.38; }
-    [data-story] .call { min-height: 58px; padding-block: 7px; } [data-story] .call b { font-size: 17px; } [data-story] .answer strong { font-size: 32px; } [data-story] .answer { min-height: 82px; padding-top: 8px; } [data-story] .rules, [data-story] .issue p { font-size: 16px; }
+    [data-story] .call { min-height: 58px; padding-block: 7px; } [data-story] .call b { font-size: 17px; } [data-story] .answer strong { font-size: 32px; } [data-story] .answer { min-height: 82px; padding-top: 8px; } [data-story] .rules { font-size: 16px; }
     [data-story] .ways b { font-size: 20px; } [data-story] .ways button { padding-top: 10px; } [data-story] .ways code { margin-top: 3px; } [data-story] .ways span { margin-top: 5px; font-size: 15px; }
     [data-story] .names { font-size: 27px; } [data-story] .goes { font-size: 18px; min-height: 54px; } [data-story] .keys { margin-top: 8px; font-size: 16px; }
     [data-story] .people p { font-size: 15px; line-height: 1.35; } [data-story] .join { margin-top: 8px; font-size: 16px; }
@@ -111,7 +111,7 @@
 
     [data-story] main .control .set { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; column-gap: 14px; } [data-story] main .control .set > .figure { grid-area: 1 / 1 / 2 / 3; } [data-story] main .control .set > .head { grid-area: 1 / 1 / 4 / 3; align-self: end; } [data-story] .control h2 { font-size: min(15vw, 9.4svh); }
     [data-story] .answer { grid-area: 2 / 1 / 3 / 3; padding-bottom: 14px; } [data-story] .calls { grid-area: 3 / 1; align-content: start; } [data-story] .calls + .calls { grid-area: 3 / 2; margin: 0; }
-    [data-story] .terms { display: block; grid-area: 1 / 1 / 4 / 3; align-self: end; } [data-story] :is(.rules, .issue) { margin-top: 16px; }
+    [data-story] .terms { display: block; grid-area: 1 / 1 / 4 / 3; align-self: end; } [data-story] .rules { margin-top: 16px; }
 
     [data-story] .keepgoing h2 { font-size: min(11vw, 8svh); } [data-story] .keepgoing .head p { max-width: 30em; } [data-story] .ways { grid-area: 2 / 1; grid-template-columns: minmax(0, 1fr); gap: min(14px, 1.2svh); } [data-story] .ways li:last-child { grid-column: auto; }
     [data-story] .ways button { padding: min(9px, .9svh) 0 0; } [data-story] .ways code { margin: 0; } [data-story] .ways span { margin-top: 2px; }
@@ -132,7 +132,7 @@
     [data-story] .term { padding: 12px 14px; } [data-story] .term .lines { font-size: 13.5px; line-height: 1.42; } [data-story] .term .says { font-size: 14.5px; line-height: 1.36; margin-block: 6px; }
     [data-story] .answer { padding: 10px 0 12px; font-size: 16px; line-height: 1.32; min-height: 106px; } [data-story] .answer strong { font-size: 28px; } [data-story] main .control .set { column-gap: 8px; }
     [data-story] .calls { gap: 5px; } [data-story] .call { min-height: 0; height: min(76px, 9.6svh); padding: 5px 10px; } [data-story] .call b { font-size: 15.5px; line-height: 1.15; } [data-story] .call span { display: block; font-size: 13.5px; line-height: 1.2; }
-    [data-story] :is(.rules, .issue) { margin-top: 10px; padding: 12px 16px 14px; } [data-story] :is(.rules, .issue) p { font-size: 15.5px; line-height: 1.4; }
+    [data-story] .rules { margin-top: 10px; padding: 12px 16px 14px; } [data-story] .rules p { font-size: 15.5px; line-height: 1.4; }
     [data-story] .ways b { font-size: 18px; } [data-story] .ways code { font-size: 14px; } [data-story] .ways span { font-size: 14.5px; line-height: 1.3; } [data-story] .ways button { border-top-width: 2px; }
     [data-story] .choice { margin-top: 12px; } [data-story] .goes { font-size: 16.5px; line-height: 1.35; margin-top: 8px; min-height: 66px; } [data-story] .keys { font-size: 15px; line-height: 1.35; margin-top: 6px; }
     [data-story] .people .where { grid-area: 1 / 2; gap: 0 10px; font-size: 14px; } [data-story] .people .where a { padding: 10px 4px; margin: -10px -4px; } [data-story] .people h3 { font-size: 20px; } [data-story] .people p { font-size: 14.5px; line-height: 1.3; } [data-story] .join { font-size: 15px; line-height: 1.35; }

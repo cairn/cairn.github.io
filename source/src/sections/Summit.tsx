@@ -11,7 +11,7 @@ const Top = place(() => import("../places/Summit"));
 const SUN = [1, .62, .36] as const;
 /** the words of the data files may name a command between two backticks */
 const Text = ({ t }: { t: string }) => t.split("`").map((s, i) => (i % 2 ? <code key={i}>{s}</code> : s));
-const TO = { control: "#control", changelog: LINKS.changelog } as const;
+const TO = { changelog: LINKS.changelog } as const;
 
 /** The headline is dark ink from the start. It can be read because the sun comes up behind it. */
 export function Summit({ built }: { built: number }) {

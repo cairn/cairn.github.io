@@ -11,8 +11,7 @@
 .answer { display: none; text-align: center; font-size: 19px; line-height: 1.4; } .answer strong { display: block; font-size: 40px; line-height: 1.15; font-weight: 550; letter-spacing: -.025em; } .answer span { color: #dcdcf6; }
 .terms { display: contents; }
 .rules { margin-top: 28px; padding: 18px 22px 20px; align-self: center; font-size: 17px; line-height: 1.45; color: #e2e2f8; } .rules code { color: var(--ink); font-weight: 500; } .rules a { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--dim); white-space: nowrap; } .rules a:hover { text-decoration-color: var(--fire); }
-.issue { margin-top: 28px; padding: 18px 22px 20px; } .issue h3 { font-size: 20px; font-weight: 600; } .issue p { margin-top: 4px; font-size: 17px; line-height: 1.45; color: #e2e2f8; }
 @media (max-width: 600px) {
   .control .set { grid-template-columns: minmax(0, 1fr); padding-top: 80px; padding-bottom: 40px; } .control .figure { height: 250px; margin: 8px 0 16px; } .calls + .calls { margin-top: 10px; }
-  .control h2 { font-size: calc((100vw - 2 * var(--m)) / 6.7); } .control .head p { font-size: 16px; margin-top: 14px; } .rules { font-size: 16px; } .issue { margin-top: 18px; padding: 14px 16px 16px; } .issue p { font-size: 16px; }
+  .control h2 { font-size: calc((100vw - 2 * var(--m)) / 6.7); } .control .head p { font-size: 16px; margin-top: 14px; } .rules { font-size: 16px; }
 }

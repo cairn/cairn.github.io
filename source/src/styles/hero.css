@@ -2,7 +2,7 @@
 .hero .stage > .set { position: absolute; inset: auto 0 0; padding: 0 var(--m) 56px; }
 /* the words lie on the picture and leave with the page, while the picture stands still */
 .hero > .set { position: relative; z-index: 1; height: 100svh; min-height: 680px; padding: 0 var(--m) 40px; display: grid; grid-template-columns: minmax(0, 722px) minmax(372px, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); column-gap: 16px; align-items: start; }
-.bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 40px; height: 76px; font-size: 16px; justify-self: stretch; }
+.bar { margin-top: env(safe-area-inset-top, 0px); grid-column: 1 / -1; display: flex; align-items: center; gap: 40px; height: 76px; font-size: 16px; justify-self: stretch; }
 .name { display: flex; align-items: center; gap: 12px; font-size: 21px; font-weight: 600; letter-spacing: -.01em; }
 .mark { width: 34px; }
 .bar nav { display: flex; gap: 30px; }
@@ -21,7 +21,7 @@ h1 span { display: block; }
 .hint { position: absolute; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px; margin: 0; padding: 7px 14px 7px 10px; pointer-events: none; font-size: 15px; background: var(--slab); color: var(--ink); transition: opacity .4s; }
 .hint::before { content: ""; width: 22px; height: 20px; background: var(--fist) center / contain no-repeat; }
 .hint[data-gone] { opacity: 0; } .flat .hint, .reach:focus-visible ~ .hint { display: none; }
-/* where the lantern is, for somebody who moves it with the keys */ .ring { position: absolute; left: 0; top: 0; width: 84px; height: 108px; margin: -58px 0 0 -42px; outline: 2px solid var(--fire); box-shadow: 0 0 0 6px #ffb5472e; pointer-events: none; opacity: 0; } .set:has(.reach:focus-visible) > .ring { opacity: 1; }
+/* where the lantern is, for somebody who moves it with the keys */ .ring { position: absolute; left: 0; top: calc(-1 * var(--above)); width: 84px; height: 108px; margin: -58px 0 0 -42px; outline: 2px solid var(--fire); box-shadow: 0 0 0 6px #ffb5472e; pointer-events: none; opacity: 0; } .set:has(.reach:focus-visible) > .ring { opacity: 1; }
 .zone { position: relative; grid-column: 2; grid-row: 3 / 5; align-self: stretch; min-height: 0; }
 .reach { width: 100%; height: 100%; outline: none; display: flex; align-items: flex-end; justify-content: center; }
 .reach span { opacity: 0; font-size: 15px; padding: 6px 12px; background: var(--slab); color: var(--ink); }

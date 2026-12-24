@@ -47,7 +47,7 @@ export class SummitWorld extends Solid {
 
   // ---------------------------------------------------------------- the eye
   framing(w: number, h: number, zone: Box) {
-    const dpr = window.devicePixelRatio || 1, css = w < 600 || (w < 1200 && zone.w < 330) ? 2 : w < 1700 ? 3 : w < 2200 ? 4 : 5, least = Math.max(w / 860, h / 520); let s = Math.max(1, Math.round(css * dpr)) / dpr; while (s < least) s += 1 / dpr;
+    const dpr = window.devicePixelRatio || 1, css = w < 600 || (w < 1200 && zone.w < 330) ? 2 : w < 1700 ? 3 : w < 2200 ? 4 : 5, least = Math.max(w / 860, (h - this.beyond.up - this.beyond.down) / 520); let s = Math.max(1, Math.round(css * dpr)) / dpr; while (s < least) s += 1 / dpr;
     /* in a high window the way winds towards the sun instead of towards the words: the whole summit is turned, the two stay where they are */
     const W = w / s, H = h / s, tall = zone.w > w * .7, mid = tall ? W / 2 - 3 : Math.min((zone.x + zone.w / 2) / s, W - 100), under = clamp(zone.h / s - 150, 5, 32); this.lean = tall ? -.80 : 0; this.home = { feet: Math.round(Math.min(H - 13, (zone.y + zone.h) / s - under)), words: tall ? [0, 0, 0] : [Math.round(zone.x / s) - 14, Math.round(zone.y / s) + 88, 1] };
     this.off = { x: Math.round(COL + 6 - mid), y: 0 }; return { scale: s, off: { x: this.off.x, y: this.row() } };

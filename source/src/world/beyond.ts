@@ -1,0 +1,2 @@
+/** How far every stage reaches above and below the window, in css pixels: behind the clock and the address bar of an iPhone. Nothing anywhere else. The last part of styles/story.css sets it and says why */
+export const beyond = () => { const s = getComputedStyle(document.documentElement); return { up: parseFloat(s.getPropertyValue("--above")) || 0, down: parseFloat(s.getPropertyValue("--below")) || 0 }; };

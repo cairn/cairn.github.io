@@ -89,9 +89,9 @@ export class Lantern extends World {
   }
   /** beside the picture everything on the left belongs to the words: the light does not go between them. A bar across the whole window hides no stars, only its words do */
   frame(w: number, h: number, zone: Box, keep: Box[], quiet: Box[]) {
-    const bar = keep.filter((k) => k.w > w * .8 && k.y < 40), rest = keep.filter((k) => !bar.includes(k)), [title, words, work] = rest; let all = keep; /* in a tall window the words lie over the summit: it comes down below them */ const S = this.framing(w, h, zone); this.under = w <= 900 && words ? (words.y + words.h) / S.scale + S.off.y + 36 - TOP[FAR - 1][1] : 0; this.free = w > 900 && title ? (title.x + title.w) / World.scaleFor(zone, FIGURE) : 0;
+    const bar = keep.filter((k) => k.w > w * .8 && k.y - this.beyond.up < 40), rest = keep.filter((k) => !bar.includes(k)), [title, words, work] = rest; let all = keep; /* in a tall window the words lie over the summit: it comes down below them */ const S = this.framing(w, h, zone); this.under = w <= 900 && words ? (words.y + words.h) / S.scale + S.off.y + 36 - TOP[FAR - 1][1] : 0; this.free = w > 900 && title ? (title.x + title.w) / World.scaleFor(zone, FIGURE) : 0;
     if (rest.length === 3 && (w > 900 || work.y < zone.y + 40)) all = [...bar, title, { x: 0, y: words.y, w: words.w + words.x, h: work.y - words.y }, { x: 0, y: words.y, w: work.x + work.w, h: h - words.y }];
-    super.frame(w, h, zone, all, quiet.filter((q) => !(q.w > w * .8 && q.y < 40))); this.camera(); this.carry_();
+    super.frame(w, h, zone, all, quiet.filter((q) => !(q.w > w * .8 && q.y - this.beyond.up < 40))); this.camera(); this.carry_();
   }
   /** after the window has changed the lantern is in his hand again, wherever that is now */
   private carry_() { if (!this.want && this.rise) Object.assign(this.lamp, this.rest()); }

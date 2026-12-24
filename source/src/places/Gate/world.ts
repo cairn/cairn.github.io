@@ -84,7 +84,7 @@ export class GateWorld extends World {
 
   // ---------------------------------------------------------------- the window
   framing(w: number, h: number, zone: Box) {
-    const dpr = window.devicePixelRatio || 1, grid = w < 600 ? 2 : w < 1700 ? 3 : w < 2200 ? 4 : 5, scale = Math.max(1, Math.round(grid * dpr)) / dpr, gw = w / scale, gh = h / scale, x = gw / 2 /* a gate stands in the middle */, foot = Math.min((zone.y + zone.h) / scale - 3, gh - 6), row = Math.round(foot - (HIGH / NEARER) * F), top = (zone.y / scale) * .55, tall = clamp(Math.min(row - top - 2, (x - 8) / .95, zone.w < w * .6 ? (zone.w / scale) * .79 /* between two columns of boards the stone has room on both sides */ : 999), 58, 112);
+    const dpr = window.devicePixelRatio || 1, grid = w < 600 ? 2 : w < 1700 ? 3 : w < 2200 ? 4 : 5, scale = Math.max(1, Math.round(grid * dpr)) / dpr, gw = w / scale, gh = h / scale, x = gw / 2 /* a gate stands in the middle */, foot = Math.min((zone.y + zone.h) / scale - 3, gh - 6), row = Math.round(foot - (HIGH / NEARER) * F), top = (this.beyond.up + (zone.y - this.beyond.up) * .55) / scale, tall = clamp(Math.min(row - top - 2, (x - 8) / .95, zone.w < w * .6 ? (zone.w / scale) * .79 /* between two columns of boards the stone has room on both sides */ : 999), 58, 112);
     this.eye = { x: Math.round(x), row, stand: (5.95 * F) / tall }; return { scale, off: { x: 0, y: 0 } };
   }
   frame(w: number, h: number, zone: Box, keep: Box[], quiet: Box[]) { super.frame(w, h, zone, keep, quiet); this.lit_(); this.settle(); this.wake(); }

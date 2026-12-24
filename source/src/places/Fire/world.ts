@@ -49,7 +49,7 @@ export class FireWorld extends Solid {
   // ---------------------------------------------------------------- the eye
   heart() { const q = this.spot(HEART); return { x: (q[0] - this.off.x) * this.scale, y: (q[1] - this.off.y) * this.scale }; }
   framing(w: number, h: number, zone: Box) {
-    const dpr = window.devicePixelRatio || 1, css = w < 600 ? 2 : w < 1700 ? 3 : w < 2200 ? 4 : 5, least = Math.max(w / 690, h / 460); let s = Math.max(1, Math.round(css * dpr)) / dpr; while (s < least) s += 1 / dpr; this.zone = { x: zone.x / s, y: zone.y / s, w: zone.w / s, h: zone.h / s }; const z = this.zone, tall = zone.h > zone.w * 1.05;
+    const dpr = window.devicePixelRatio || 1, css = w < 600 ? 2 : w < 1700 ? 3 : w < 2200 ? 4 : 5, least = Math.max(w / 690, (h - this.beyond.up - this.beyond.down) / 460); let s = Math.max(1, Math.round(css * dpr)) / dpr; while (s < least) s += 1 / dpr; this.zone = { x: zone.x / s, y: zone.y / s, w: zone.w / s, h: zone.h / s }; const z = this.zone, tall = zone.h > zone.w * 1.05;
     /* as large as the box is wide, and cropped by the edges of the window: beside the words by the left and the upper one, above them by the upper one */
     const px = tall ? Math.min((z.w * 1.02) / 2.72, (z.h * 1.12) / TALL) : Math.min((z.h * 1.34) / TALL, (z.w * .80) / 2.72); this.near = F / px; this.words = tall ? z.x + z.w : 1e4; const cx = tall ? z.x + z.w - px * 1.47 : z.x + z.w / 2, foot = z.y + z.h * (tall ? .965 : .93), row = foot - px * 1.80;
     return { scale: s, off: { x: Math.round(COL - cx), y: Math.round(ROW - row) } };

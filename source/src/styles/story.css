@@ -157,3 +157,25 @@
   .rehearsal { position: fixed; z-index: 30; left: 0; bottom: 0; width: min(380px, 100%); height: 200px; overflow: hidden; opacity: .004; pointer-events: none; contain: strict; font-size: 40px; }
   .rehearsal canvas { position: absolute; left: 60px; top: 60px; width: 40px; height: 40px; image-rendering: pixelated; } .rehearsal .dim { opacity: .5; } [data-rehearse] .menu:not([data-on]) { opacity: .004; transform: translateY(-3.4px); transition: none; }
 }
+
+/* BEHIND THE BARS OF AN IPHONE. Safari lays its bars over the page, and the page shows through them, with one exception: whatever is pinned to the window (sticky or fixed)
+   it cuts off at the bars, and it fills them with one flat colour instead (bugs.webkit.org 301756, developer.apple.com/forums/thread/800798). So on a phone the stages are not pinned. Each is an ordinary part of the page
+   that moves down exactly as fast as the page moves up. The browser itself does that, on the thread that scrolls, since Safari 26.4: the one that also learned grid-lanes. Older ones keep the pinned stage.
+   --above, --below: so much more of the picture is drawn above and below the window. The words and the pictures stay where they were; src/world/beyond.ts tells the places */
+@supports (display: grid-lanes) and (animation-timeline: view()) and (-webkit-touch-callout: none) {
+  @media screen and (max-width: 600px) {
+    [data-story] { --above: 120px; --below: 72px; }
+    [data-story] .tall { --way: calc(var(--long) * var(--k) * 100svh + var(--lead, 0px)); view-timeline: --walk block; }
+    [data-story] .stage, [data-story] .hero .stage { position: absolute; inset: calc(-1 * var(--above)) 0 auto; height: calc(100lvh + var(--above) + var(--below)); animation: stand linear both; animation-timeline: --walk; animation-range: exit-crossing 0% exit-crossing var(--way); }
+    @keyframes stand { from { translate: 0 0; } to { translate: 0 var(--way); } }
+    [data-story] main .stage > :is(.set, .dark) { margin-top: var(--above); }
+    /* a pinned thing at the lower edge would bring the flat colour back */ .rehearsal { bottom: 60px; }
+  }
+}
+/* above the first line and below the last one there is no page, only its ground: the picture comes out of that colour, and goes back into it */
+@supports (-webkit-touch-callout: none) {
+  @media screen and (max-width: 600px) {
+    .hero > .set::before { content: ""; position: absolute; z-index: -1; inset: -120px 0 auto; height: 270px; pointer-events: none; background: linear-gradient(var(--night) 45%, rgb(11 10 38 / .72) 60%, rgb(11 10 38 / .3) 80%, rgb(11 10 38 / 0)); }
+    .ground { background: linear-gradient(#1d1028 calc(100% - 120px), var(--night)); }
+  }
+}

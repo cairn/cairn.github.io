@@ -6,10 +6,10 @@ export type Point = { x: number; y: number };
 export const hearts = new Map<Element, () => Point | null>();
 
 export class Iris {
-  private c = document.createElement("canvas"); private g = this.c.getContext("2d")!; private image: ImageData | null = null; private key = "";
+  private c = document.createElement("canvas"); private g = this.c.getContext("2d")!; private image: ImageData | null = null; private key = ""; private top = 0; private high = 0;
   constructor(host: HTMLElement) { this.c.style.cssText = "position:absolute;left:0;top:0;max-width:none;image-rendering:pixelated"; host.append(this.c); }
   remove() { this.c.remove(); }
-  size(w: number, h: number, px: number) { const a = Math.ceil(w / px), b = Math.ceil(h / px); this.key = ""; if (this.c.width === a && this.c.height === b && this.image) return; this.c.width = a; this.c.height = b; this.c.style.width = `${a * px}px`; this.c.style.height = `${b * px}px`; this.image = this.g.createImageData(a, b); }
+  /** `up` and `down`: how much of the height lies outside the window */ size(w: number, h: number, px: number, up = 0, down = 0) { this.top = up; this.high = h - up - down; const a = Math.ceil(w / px), b = Math.ceil(h / px); this.key = ""; if (this.c.width === a && this.c.height === b && this.image) return; this.c.width = a; this.c.height = b; this.c.style.width = `${a * px}px`; this.c.style.height = `${b * px}px`; this.image = this.g.createImageData(a, b); }
   /** t 0 to 1: it closes round `from` (until SHUT), one spark flies through the dark, and it opens round `to` (from OPEN). In the dark there is room for words */
   draw(t: number, from: Point, to: Point, px: number) {
     const im = this.image; if (!im) return; const shut = t < .5, at = shut ? from : to, X = Math.round(at.x / px), Y = Math.round(at.y / px), W = im.width, H = im.height, far = Math.hypot(Math.max(X, W - X), Math.max(Y, H - Y)) + EDGE;
@@ -23,7 +23,7 @@ export class Iris {
   }
   /** the fire is carried from one place to the other: a spark, with what it loses on the way behind it. It keeps low, under the words that stand in the dark, and climbs to its new place when they have gone */
   private spark(im: ImageData, fly: number, from: Point, to: Point, px: number) {
-    const d = im.data, W = im.width, H = im.height, soft = (v: number) => { const x = Math.min(1, Math.max(0, v)); return x * x * (3 - 2 * x); }, low = H * px * .91, way = (v: number) => { const y = from.y + (low - from.y) * soft(v / .46); return [(from.x + (to.x - from.x) * soft(v / .9)) / px, (y + (to.y - y) * soft((v - .82) / .16)) / px]; };
+    const d = im.data, W = im.width, H = im.height, soft = (v: number) => { const x = Math.min(1, Math.max(0, v)); return x * x * (3 - 2 * x); }, low = this.top + this.high * .91, way = (v: number) => { const y = from.y + (low - from.y) * soft(v / .46); return [(from.x + (to.x - from.x) * soft(v / .9)) / px, (y + (to.y - y) * soft((v - .82) / .16)) / px]; };
     const dot = (x: number, y: number, size: number, c: readonly number[]) => { for (let j = -size; j <= size; j++) for (let i = -size; i <= size; i++) { if (i * i + j * j > size * size + .6) continue; const a = Math.round(x) + i, b = Math.round(y) + j; if (a < 0 || b < 0 || a >= W || b >= H) continue; const o = (b * W + a) * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255; } };
     const u = fly, [x, y] = way(u), live = Math.min(1, fly * 6, (1 - fly) * 6), R = Math.round(Math.min(W * .24, 52) * live);
     for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const a = Math.round(x) + i, b = Math.round(y) + j; if (a < 0 || b < 0 || a >= W || b >= H) continue; const g = Math.max(0, 1 - Math.hypot(i, j) / R), v = Math.floor(g * g * 5 + BAYER[(b & 3) * 4 + (a & 3)]) / 5, o = (b * W + a) * 4; if (!g || v <= 0 || !d[o + 3]) continue; d[o] = Math.max(d[o], DARK[0] + (WARM[0] - DARK[0]) * v * .55); d[o + 1] = Math.max(d[o + 1], DARK[1] + (WARM[1] - DARK[1]) * v * .42); d[o + 2] = Math.max(d[o + 2], DARK[2] + (WARM[2] - DARK[2]) * v * .42); }

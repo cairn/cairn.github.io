@@ -35,6 +35,7 @@ export class World {
   private _depth!: Float32Array; private _raf = 0; private _timer = 0; private _last = 0; private _carry = 0; private _touched = 0; private _seen = true; private _asleep = false; private _drawn = ""; private _dirty: Box[] = []; private _grown = false;
   protected ready = false; protected born = 0;
   /** size of the main strip in the maps */ readonly mw: number; readonly mh: number; private _main: number;
+  /** how far the stage reaches above and below the window, in css pixels: behind the bars of a phone. The size, the boxes and all points a place is told are those of the whole stage. Living sets it before frame() */ beyond = { up: 0, down: 0 };
   /** css pixels for one picture pixel; picture pixel in the upper left corner of the canvas; canvas size */
   scale = 3; off = { x: 0, y: 0 }; grid = { w: 480, h: 300 };
   /** twelve a second: everything that moves by itself counts in these */
@@ -154,7 +155,7 @@ export class World {
   nudge(dx: number, dy: number) { const w = this.want ?? { x: this.lamp.x, y: this.lamp.y }; const q = this.allowed({ x: w.x + dx, y: w.y + dy }); if (!this.covers(q)) this.want = q; this.wake(); }
   protected covers(p: { x: number; y: number }) { const L = this.def.robot.lamp; return this.keep.some((k) => p.x + L.w - 2 > k.x && p.x < k.x + k.w && p.y + L.h > k.y && p.y < k.y + k.h); }
   protected allowed(p: { x: number; y: number }) {
-    const m = 5, L = this.def.robot.lamp; let { x, y } = p; const lo = { x: this.off.x + 3, y: Math.max(this.off.y + 3, this.off.y + this.grid.h * .02) }, hi = { x: this.off.x + this.grid.w - L.w - 3, y: this.off.y + this.grid.h - L.h - 3 };
+    const m = 5, L = this.def.robot.lamp; let { x, y } = p; const lo = { x: this.off.x + 3, y: this.off.y + this.beyond.up / this.scale + Math.max(3, (this.grid.h - (this.beyond.up + this.beyond.down) / this.scale) * .02) }, hi = { x: this.off.x + this.grid.w - L.w - 3, y: this.off.y + this.grid.h - this.beyond.down / this.scale - L.h - 3 };
     for (let n = 0; n < 4; n++) {
       x = clamp(x, lo.x, hi.x); y = clamp(y, lo.y, hi.y);
       for (const k of this.keep) { const l = x + L.w - 2 + m - k.x, r = k.x + k.w - x + m, t = y + L.h + m - k.y, b = k.y + k.h - y + m; if (l <= 0 || r <= 0 || t <= 0 || b <= 0) continue; const go = [[-l, 0], [r, 0], [0, -t], [0, b]].filter(([dx, dy]) => x + dx >= lo.x - .5 && x + dx <= hi.x + .5 && y + dy >= lo.y - .5 && y + dy <= hi.y + .5).sort((u, v) => Math.abs(u[0] + u[1]) - Math.abs(v[0] + v[1]))[0]; if (go) { x += go[0]; y += go[1]; } }

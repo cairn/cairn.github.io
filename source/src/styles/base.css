@@ -11,15 +11,17 @@
   --ink: #f5f1ec; --soft: #c3c5ec; --dim: #a3a6da;
   --fire: #ffb547; --fire-top: #ffdf9b; --fire-low: #cf7a22; --coal: #2a1405;
   /* one pixel of the pictures, and the outer margin */
-  --px: 3px; --m: 56px;
+  --px: 3px; --m: max(56px, var(--side));
+  /* a phone on its side: the words keep clear of the camera and the round corners, the pictures do not */ --side: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  /* how far a stage reaches above and below the window: see the last part of story.css */ --above: 0px; --below: 0px;
   /* on very large windows the small text and its panels grow by this much */
   --z: 1;
   --mono: "Iosevka", ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
-@media (min-width: 1800px) { :root { --m: 72px; --px: 4px; --z: 1.18; } }
-@media (min-width: 2200px) { :root { --m: 96px; --px: 5px; --z: 1.45; } }
-@media (max-width: 900px) { :root { --m: 40px; } }
-@media (max-width: 600px) { :root { --m: 20px; --px: 2px; } }
+@media (min-width: 1800px) { :root { --m: max(72px, var(--side)); --px: 4px; --z: 1.18; } }
+@media (min-width: 2200px) { :root { --m: max(96px, var(--side)); --px: 5px; --z: 1.45; } }
+@media (max-width: 900px) { :root { --m: max(40px, var(--side)); } }
+@media (max-width: 600px) { :root { --m: max(20px, var(--side)); --px: 2px; } }
 
 @layer base {
   html { background: var(--night); color: var(--ink); color-scheme: dark; -webkit-text-size-adjust: 100%; }

@@ -2,6 +2,7 @@
    Sizes are read only when something changes its size, never while the page scrolls. */
 import type { Scroll } from "../places/types";
 import { ORDER, STORY, type Id } from "../data/story";
+import { beyond } from "./beyond";
 import { Glide } from "./glide";
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
@@ -33,8 +34,8 @@ class Page {
   }
   /** after a change of size the visitor is where he was in the story, not at the same number of pixels */
   private measure() {
-    const story = "story" in document.documentElement.dataset, turned = story !== this.story, y = window.scrollY; let moved = false; this.story = story;
-    for (const [id, [run, stage]] of this.runs) { const t = this.track(id), lead = story ? parseFloat(getComputedStyle(run).getPropertyValue("--lead")) || 0 : 0, top = run.getBoundingClientRect().top + y + lead, way = story ? run.offsetHeight - stage.offsetHeight - lead : 0; if (Math.abs(top - t.top) > 1 || Math.abs(way - t.way) > 1) moved = true; t.top = top; t.way = way; }
+    const story = "story" in document.documentElement.dataset, turned = story !== this.story, y = window.scrollY, { up, down } = beyond(); let moved = false; this.story = story;
+    for (const [id, [run, stage]] of this.runs) { const t = this.track(id), lead = story ? parseFloat(getComputedStyle(run).getPropertyValue("--lead")) || 0 : 0, top = run.getBoundingClientRect().top + y + lead, way = story ? run.offsetHeight - (stage.offsetHeight - up - down) - lead : 0; if (Math.abs(top - t.top) > 1 || Math.abs(way - t.way) > 1) moved = true; t.top = top; t.way = way; }
     const back = turned && story ? this.kept : null, at = back ?? this.place; if (this.measured && (moved || turned) && at) { const t = this.track(at.id), to = story ? t.top + at.p * t.way : t.top; if (Math.abs(to - y) > 2 && y > 2) scrollTo({ top: to, behavior: "instant" }); if (turned && !story) this.kept = { ...at, y: window.scrollY }; }
     if (this.runs.size === ORDER.length) this.measured = true; if (turned) for (const f of [...this.modes]) f(story); this.ask();
   }

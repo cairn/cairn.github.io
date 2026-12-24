@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { World } from "./engine";
+import { beyond } from "./beyond";
 import { hearts } from "./iris";
 import type { Box } from "./types";
 import { quiet } from "./work";
@@ -31,11 +32,11 @@ export function Living<W extends World>(p: Props<W>) {
   useEffect(() => {
     const el = host.current!, section = (el.closest("[data-place], section") ?? el.parentElement!) as HTMLElement, room = ((p.room && el.closest(p.room)) || section) as HTMLElement, sheet = ((p.words && room.querySelector(p.words)) || section) as HTMLElement;
     let world: W | null = null, canvas: HTMLCanvasElement | null = null, img: HTMLImageElement | null = null, near = false, crossing = false, seen = false, live = false, broken = 0, round = 0, dead = false;
-    const box = (n: Element): Box => { const a = n.getBoundingClientRect(), b = sheet.getBoundingClientRect(); return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height }; }, all = (q: string) => [...sheet.querySelectorAll(q)].map(box);
+    const box = (n: Element): Box => { const a = n.getBoundingClientRect(), b = sheet.getBoundingClientRect(); return { x: a.left - b.left, y: a.top - b.top + (sheet === section ? 0 : beyond().up), w: a.width, h: a.height }; }, all = (q: string) => [...sheet.querySelectorAll(q)].map(box);
     const picture = () => { if (!world || live) return; const s = props.current.still(world); if (!img) { img = new Image(); img.alt = ""; img.style.cssText = LOOK; el.append(img); } if (img.getAttribute("src") !== s.src) img.src = s.src; const w = section.clientWidth, h = section.clientHeight;
       /* it always fills the stage: larger by whole pixels if it has to, and never with an edge in view */ let k = world.scale; if (s.soft || (w <= 900 && s.w * k >= w)) { const top = (s.y - world.off.y) * k, end = top + s.h * k; Object.assign(img.style, { width: `${s.w * k}px`, height: `${s.h * k}px`, left: `${(s.x - world.off.x) * k}px`, top: `${top}px`, maskImage: `linear-gradient(${top > 0 ? "transparent, #000 90px" : "#000 0"}, ${end < h ? "#000 calc(100% - 90px), transparent" : "#000 100%"})` }); return; } while (s.w * k < w - 2 || s.h * k < h - 2) k += 1 / (window.devicePixelRatio || 1); const at = (v: number, all: number, seen: number) => `${Math.min(0, Math.max(v, seen - all))}px`;
       Object.assign(img.style, { width: `${s.w * k}px`, height: `${s.h * k}px`, left: at((s.x - world.off.x) * k, s.w * k, w), top: at((s.y - world.off.y) * k, s.h * k, h) }); };
-    const fit = () => { if (!world || !section.clientWidth) return; const whole = { x: 0, y: 0, w: section.clientWidth, h: section.clientHeight }; world.frame(whole.w, whole.h, all("[data-figure]")[0] ?? whole, all("[data-keep]"), all("[data-keep], [data-quiet]")); room.style.setProperty("--px", `${world.scale}px`); picture(); };
+    const fit = () => { if (!world || !section.clientWidth) return; const { up, down } = beyond(), w = section.clientWidth, h = section.clientHeight; world.beyond = { up, down }; world.frame(w, h, all("[data-figure]")[0] ?? { x: 0, y: up, w, h: h - up - down }, all("[data-keep]"), all("[data-keep], [data-quiet]")); room.style.setProperty("--px", `${world.scale}px`); picture(); };
     const lost = (e: Event) => { e.preventDefault(); if (!live && !world) return; live = false; broken++; delete section.dataset.live; canvas?.remove(); drop(false); if (near && broken < 3) window.setTimeout(() => !dead && near && load(), 900 * broken); };
     /* the slabs hear of the lantern only when it has gone a little way: they are drawn anew for it */
     let lx = NaN, ly = NaN; const shines = (x: number, y: number) => { if (Math.hypot(x - lx, y - ly) < 9) return; lx = x; ly = y; section.dispatchEvent(new CustomEvent("lamp", { detail: { x, y }, bubbles: true })); };

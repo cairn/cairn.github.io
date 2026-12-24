@@ -31,4 +31,4 @@ Pull requests that touch the site are checked by `.github/workflows/check.yml`: 
 
 ## Typefaces
 
-Hubot Sans, one glyph of Mona Sans (the zero) and Iosevka, all under the SIL Open Font License. The licence texts are in `public/fonts/`, and those of the bundled libraries in `public/LICENSES.md`.
+Cairn Sans, which is Hubot Sans with one glyph of Mona Sans (the zero), and Iosevka, all under the SIL Open Font License. The licence texts are in `public/fonts/`, and those of the bundled libraries in `public/LICENSES.md`.

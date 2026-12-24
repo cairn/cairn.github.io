@@ -15,7 +15,7 @@ function words(): Plugin {
 
 /** The two faces of the first screen, fetched before the styles ask for them. */
 const fonts = (): Plugin => ({
-  name: "fonts", transformIndexHtml: { order: "pre", handler: () => ["hubot-sans", "iosevka-400"].map((f) => ({ tag: "link", injectTo: "head", attrs: { rel: "preload", as: "font", type: "font/woff2", crossorigin: "", href: `/src/fonts/${f}.woff2` } })) },
+  name: "fonts", transformIndexHtml: { order: "pre", handler: () => ["cairn-sans", "iosevka-400"].map((f) => ({ tag: "link", injectTo: "head", attrs: { rel: "preload", as: "font", type: "font/woff2", crossorigin: "", href: `/src/fonts/${f}.woff2` } })) },
 });
 
 /* Addresses are relative, so the page works at the root of the site and in any folder. */

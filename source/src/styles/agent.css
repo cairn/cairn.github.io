@@ -9,10 +9,10 @@
 .job .note { margin-top: 5px; color: var(--soft); font-size: 16px; line-height: 1.4; text-wrap: pretty; }
 .lines { margin-top: 14px; } .roll { position: relative; }
 /* the end of the session as it stands in a terminal: only in the story, where the boards come together */
-.term { padding: 18px 28px 20px; } .term .top { margin-bottom: 12px; font: 400 16px/1.45 var(--mono); word-spacing: 0; } .term .top small { font: 400 14px "Hubot Sans", sans-serif; color: var(--dim); }
+.term { padding: 18px 28px 20px; } .term .top { margin-bottom: 12px; font: 400 16px/1.45 var(--mono); word-spacing: 0; } .term .top small { font: 400 14px "Cairn Sans", sans-serif; color: var(--dim); }
 /* finished stops: a stack of fired stones, each a little narrower than the one below */
-.laid { display: flex; align-items: center; gap: 14px; height: 40px; margin-block: 0 var(--px); padding: 0 22px; font: 400 16px "Hubot Sans", sans-serif; color: var(--ink); cursor: pointer; }
-.laid span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .laid small { font: 400 15px "Hubot Sans", sans-serif; color: #ffd9c4; }
+.laid { display: flex; align-items: center; gap: 14px; height: 40px; margin-block: 0 var(--px); padding: 0 22px; font: 400 16px "Cairn Sans", sans-serif; color: var(--ink); cursor: pointer; }
+.laid span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .laid small { font: 400 15px "Cairn Sans", sans-serif; color: #ffd9c4; }
 .laid[data-n="0"] { margin-inline: var(--px); } .laid[data-n="1"] { margin-inline: 6% 1%; } .laid[data-n="2"] { margin-inline: 2% 7%; } .laid[data-n="3"] { margin-inline: 9% 4%; } .laid[data-n="4"] { margin-inline: 5% 11%; }
 .laid:hover { color: #fff; } .laid:hover span { text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 900px) { .agent .set { padding-top: 96px; } .agent h2 { font-size: calc((100vw - 2 * var(--m)) / 8.8); white-space: normal; } .agent .head p { font-size: 19px; } }

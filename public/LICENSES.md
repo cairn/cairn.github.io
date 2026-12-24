@@ -1,6 +1,6 @@
 # Licences of what is bundled into the page
 
-Typefaces: Hubot Sans, Mona Sans (the zero only) and Iosevka, SIL Open Font License 1.1, texts in the folder `fonts`.
+Typefaces: Cairn Sans (Hubot Sans with the zero of Mona Sans) and Iosevka, SIL Open Font License 1.1, texts in the folder `fonts`.
 
 ## react
 

@@ -12,7 +12,7 @@ import man from "./robot.json"; import manA from "./robot-a.webp"; import manB f
 
 /* The gate is the one place with an eye that travels, so its maps are not baked: the stones themselves are here, and the graphics chip draws colour, facing and distance anew for every step, on the same grid of whole pixels, one sample for each.
    The light is the light of the other places. Time, loading, the lantern and its string come from the shared engine. */
-const F = 430, TALL = 1.6, HIGH = 1.7, NEARER = (TALL * F) / 49 /* he is always as far away as 49 pixels ask for */, START = -66, END = .6, GATE = -.95, ROLL = 6.5, HUB = INFO.base + 3.1, HAND: RGB = [1, .52, .17], ICE: RGB = [.15, .34, .95], WARM: RGB = [1, .60, .24], MOON: RGB = [.40, .56, 1];
+const F = 430, TALL = 1.6, HIGH = 1.7, NEARER = (TALL * F) / 49 /* he is always as far away as 49 pixels ask for */, /** how far he holds the lantern away from him */ HOLD = .35, START = -66, END = .6, GATE = -.95, ROLL = 6.5, HUB = INFO.base + 3.1, HAND: RGB = [1, .52, .17], ICE: RGB = [.15, .34, .95], WARM: RGB = [1, .60, .24], MOON: RGB = [.40, .56, 1];
 const TILL = (y: number) => INFO.base * clamp((y + 8.6) / 3.9, 0, 1), LEVEL = (y: number) => (y < -8.2 ? 0 : y < -6.7 ? .25 : y < -5.2 ? .5 : INFO.base), CAIRN = [INFO.cairns[2], INFO.cairns[0], INFO.cairns[1]], LAST = { x: 1.55, y: 11.1, z: CAIRN[0][2] + .35 };
 const PLACE: Place = { size: [1, 1], camera: { kind: "eye", focal: F, col: 0, row: 0, eye: HIGH, stand: NEARER }, maps: ["", "", ""], robot: { colour: "", facing: "", lantern: "", rects: {}, face: {}, lamp: man.lamp, size: 1 / 3 }, hour: HOURS.darkest, key: [0, 0, 1], air: [0, 1], fire: AMBER };
 /** a box of words, in css pixels of the section, and when they are lit */
@@ -92,7 +92,8 @@ export class GateWorld extends World {
   // ---------------------------------------------------------------- the lantern
   protected rest() { const c = this.corner(), [hx, hy] = c.f === "front" || c.f === "blink" ? man.fist.front : man.fist.back; return { x: c.x + hx - 4, y: c.y + hy - 1 + (c.h - 49) }; }
   protected inHand() { return true; }
-  protected reach() { return NEARER - .35; }
+  /** he holds it out in front of him: beyond him while he looks at the gate, on our side when he has turned round */
+  protected reach() { return NEARER + (this.now.turn > .5 ? -HOLD : HOLD); }
 
   // ---------------------------------------------------------------- the chip
   private program(name: string, v: string, f: string) { const gl = this.gl, p = gl.createProgram()!; for (const [t, x] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as const) { const s = gl.createShader(t)!; gl.shaderSource(s, x); gl.compileShader(s); gl.attachShader(p, s); } gl.linkProgram(p); this.prog[name] = { p, u: {} }; return p; }
@@ -117,7 +118,7 @@ export class GateWorld extends World {
     this.vao.net = gl.createVertexArray()!; gl.bindVertexArray(this.vao.net); buffer(this.runs.nets); attr(0, 3, gl.FLOAT, false, NET, 0); attr(1, 4, gl.BYTE, true, NET, 12); attr(2, 4, gl.UNSIGNED_BYTE, true, NET, 16); attr(3, 4, gl.UNSIGNED_BYTE, true, NET, 20);
     this.vao.fly = gl.createVertexArray()!; gl.bindVertexArray(this.vao.fly); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; buffer(Float32Array.from({ length: 1500 * 4 }, rnd)); attr(0, 4, gl.FLOAT, false, 16, 0); gl.bindVertexArray(null);
     this.texture("beam", 1024, 1024, "depth"); this.target("beam", [], "beam"); this.texture("moon", 2048, 1024, "depth"); this.target("moon", [], "moon"); this.matrices(); this.moon();
-    if (this.canvas.width) this.sized = ""; this.marks.uploaded = this.marks.ready = performance.now(); this.ready = true; this.born = performance.now(); this.lamp.power = 1; this.settle(); Object.assign(this.lamp, this.rest(), { D: NEARER - .35 }); this.wake();
+    if (this.canvas.width) this.sized = ""; this.marks.uploaded = this.marks.ready = performance.now(); this.ready = true; this.born = performance.now(); this.lamp.power = 1; this.settle(); Object.assign(this.lamp, this.rest(), { D: this.reach() }); this.wake();
   }
   /** the maps are drawn for every picture, so there is nothing to put back */
   protected compose() {}
@@ -171,7 +172,7 @@ export class GateWorld extends World {
     const gl = this.gl, U = (n: string) => this.at_(p, n), a = hourAt(m.hour), b = hourAt(m.dawn), H = [a, b].flatMap((q) => [...q.sky, q.up, q.low, q.key, q.air, q.halo, q.snow, q.deep, q.far, ...q.cloud].flat()), t = this.tick, live = !this.still, fl = live ? 1 + .045 * Math.sin(t * 1.7) + .035 * Math.sin(t * .73 + 1) : 1, L = this.lamp, Q = this.def.robot.lamp; eye(p);
     gl.uniform3fv(U("uHour"), H); gl.uniform2fv(U("uStars"), [a.stars, a.river, b.stars, b.river]); gl.uniform3fv(U("uFire"), [...this.fire.edge, ...this.fire.core, ...this.fire.air]); gl.uniform1f(U("uTick"), live ? t : 40); gl.uniform4fv(U("uQuiet"), this.hushes); gl.uniform1fv(U("uHush"), this.hushed); gl.uniform1fv(U("uCalm"), this.calm);
     const swell = live ? .5 + .5 * Math.sin(t * .42) : 1, tint = (c: number): RGB => [mix(HAND[0], ICE[0], c), mix(HAND[1], ICE[1], c), mix(HAND[2], ICE[2], c)], cold = tint(m.cold), left = m.left * mix(1, .28 + 1.15 * swell, m.pulse), right = m.right, lantern_ = this.spot(L.x + Q.x + L.swing, L.y + Q.y, L.D), flick = (i: number) => (live ? 1 + .05 * Math.sin(t * 1.3 + i * 2.1) : 1);
-    const lights = [...lantern_, .66 * fl, ...[left, right].flatMap((v, i) => [INFO.lamps[i][0], INFO.lamps[i][1] - .5, INFO.lamps[i][2] + .1, v * 1.05 * flick(i)])], shade = [0, 0, 0, .95, ...cold, 1.08, ...cold, 1.08]; gl.uniform4fv(U("uLight"), lights.slice(0, LIGHTS * 4)); gl.uniform4fv(U("uLightC"), shade.slice(0, LIGHTS * 4));
+    const lights = [...lantern_, .66 * fl, ...[left, right].flatMap((v, i) => [INFO.lamps[i][0], INFO.lamps[i][1] - .5, INFO.lamps[i][2] + .1, v * 1.05 * flick(i)])], shade = [0, 0, 0, 1.4, ...cold, 1.08, ...cold, 1.08]; gl.uniform4fv(U("uLight"), lights.slice(0, LIGHTS * 4)); gl.uniform4fv(U("uLightC"), shade.slice(0, LIGHTS * 4));
     /* the call: a spark from his lantern to the stone, and through */
     const s = this.spark(m), warm: RGB = [1, .62, .26]; gl.uniform4f(U("uSpark"), s[0], s[1], s[2], m.light * (1 + (m.wait > .5 ? .35 * (swell - .5) : 0))); gl.uniform3fv(U("uSparkC"), warm);
     gl.uniform4f(U("uBeam"), LAST.x, LAST.y, LAST.z, open ? 1.05 * smooth(0, .06, m.roll) * (1 - smooth(.42, .92, m.walk - 1)) : 0); gl.uniform3fv(U("uBeamC"), WARM.map((v, i) => mix(v, MOON[i], m.pale))); gl.uniformMatrix4fv(U("uBeamM"), false, this.beamM); gl.uniformMatrix4fv(U("uMoonM"), false, this.moonM); if (p !== "light") return;
@@ -179,7 +180,7 @@ export class GateWorld extends World {
     const halo: number[] = [], tone: number[] = [], glow = (x: number, y: number, z: number, size: number, power: number, c: readonly number[]) => { const D = y - this.cam.y; halo.push(this.eye.x + ((x - this.cam.x) / D) * F, this.eye.row - ((z - this.cam.z) / D) * F, Math.max(1.5, (size / D) * F), D > 1.2 ? power : 0); tone.push(...c, 1); };
     glow(CAIRN[0][0], CAIRN[0][1], CAIRN[0][2], .42, seen * 1.3, [1, .62, .30]); INFO.lamps.forEach((l, i) => glow(l[0], l[1], l[2], .40, (i ? right : left) * .85 * this.free(i), cold)); glow(s[0], s[1], s[2], .20, m.light * (s[1] > GATE ? seen : 1) * 1.5, [1, .66, .30]); for (const i of [1, 2]) glow(CAIRN[i][0], CAIRN[i][1], CAIRN[i][2], .24, on[i] * .9, [1, .60, .28]); glow(m.roll * ROLL, GATE - .8, HUB, 2.1, m.mark * .22, cold); while (halo.length < HALOS * 4) { halo.push(0, 0, 1, 0); tone.push(0, 0, 0, 1); }
     gl.uniform4fv(U("uHalo"), halo.slice(0, HALOS * 4)); gl.uniform4fv(U("uHaloC"), tone.slice(0, HALOS * 4)); gl.uniform4f(U("uMark"), m.mark * (m.pulse > 0 ? mix(1, .45 + .65 * swell, m.pulse) : 1), m.count, m.cold, 0); gl.uniform3fv(U("uMarkC"), [mix(1, .22, m.cold), mix(.56, .52, m.cold), mix(.19, 1.05, m.cold)]);
-    gl.uniform1f(U("uCome"), m.come); gl.uniform1f(U("uHole"), m.hole); gl.uniform2f(U("uBeyond"), mix(1, -3, clamp(m.walk - 1, 0, 1)), mix(7, -1.6, clamp(m.walk - 1, 0, 1))); gl.uniform1f(U("uLampOn"), fl); gl.uniform4f(U("uLantern"), Math.round(L.x) + Q.x, Math.round(L.y) + Q.y, 0, 0); gl.uniform1f(U("uDust"), 1.6 * this.dust);
+    gl.uniform1f(U("uCome"), m.come); gl.uniform1f(U("uHole"), m.hole); gl.uniform2f(U("uBeyond"), mix(1, -3, clamp(m.walk - 1, 0, 1)), mix(7, -1.6, clamp(m.walk - 1, 0, 1))); gl.uniform1f(U("uLampOn"), fl); gl.uniform4f(U("uLantern"), Math.round(L.x) + Q.x, Math.round(L.y) + Q.y, 0, 0); gl.uniform1f(U("uDust"), 1.6 * this.dust); gl.uniform1f(U("uHim"), NEARER);
   }
   /** where the call is */
   private spark(m: Moment): RGB {
@@ -191,7 +192,7 @@ export class GateWorld extends World {
 
   /** the still pictures: 0 far away, 1 open, 2 it asks, 3 shut, 4 through the gate, 5 closed and quiet, then the same six for an upright window. x and y count from the column of the gate and the row of the horizon */
   portrait(n: number, x: number, y: number, w: number, h: number) {
-    (this as { still: boolean }).still = true; this.eye = { x: -x, row: -y, stand: w > h ? 22.84 : 31 }; this.loose = { fall: 1, ember: 1 }; const k = n % 6; this.now = k === 0 ? story(0) : k === 4 ? story(1) : k === 5 ? story(STORY.control.at / LONG) : ending((["open", "ask", "shut"] as const)[k - 1]); this.dust = 0; this.speed = 0; this.thud = 9; this.settle(); Object.assign(this.lamp, this.rest(), { power: 1, swing: 0, D: NEARER - .35 }); this.beamKey = ""; return { x, y, w, h, src: this.photograph(0, 0, w, h) };
+    (this as { still: boolean }).still = true; this.eye = { x: -x, row: -y, stand: w > h ? 22.84 : 31 }; this.loose = { fall: 1, ember: 1 }; const k = n % 6; this.now = k === 0 ? story(0) : k === 4 ? story(1) : k === 5 ? story(STORY.control.at / LONG) : ending((["open", "ask", "shut"] as const)[k - 1]); this.dust = 0; this.speed = 0; this.thud = 9; this.settle(); Object.assign(this.lamp, this.rest(), { power: 1, swing: 0, D: this.reach() }); this.beamKey = ""; return { x, y, w, h, src: this.photograph(0, 0, w, h) };
   }
   photograph(_x: number, _y: number, w: number, h: number) { this.scale = 1; this.grid = { w, h }; this.words = []; this.canvas.width = w; this.canvas.height = h; this.beamKey = ""; this.draw(); return this.canvas.toDataURL("image/png"); }
   /** which still picture fits the moment */

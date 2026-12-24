@@ -70,7 +70,7 @@ export const spriteF = `${HEAD}
 uniform sampler2D tS,tN; uniform int uWhat; in vec2 vT; layout(location=0) out vec4 oA; layout(location=1) out vec4 oB; layout(location=2) out vec4 oC;
 void main(){ ivec2 t=ivec2(vT); vec4 c=texelFetch(tS,t,0); if(c.a<.3) discard;
   if(uWhat==1){ oA=vec4(c.rgb,.99); oB=vec4(.5,.1,.6,1.); oC=vec4((c.a>.8?6.:7.)/15.,30./255.,0.,1.); return; }
-  vec3 b=texelFetch(tN,t,0).rgb; vec2 n=b.rg*2.-1.; int m=int(b.b*255.+.5)&7; oA=vec4(c.rgb,.98); oB=vec4(vec3(n.x,-sqrt(max(0.,1.-dot(n,n))),n.y)*.5+.5,.9); oC=vec4(float(m)/15.,31./255.,0.,1.); }`;
+  /* rows are counted downwards on the sheet, and so is the way he faces: up is a low green */ vec3 b=texelFetch(tN,t,0).rgb; vec2 n=b.rg*2.-1.; int m=int(b.b*255.+.5)&7; oA=vec4(c.rgb,.98); oB=vec4(vec3(n.x,-sqrt(max(0.,1.-dot(n,n))),-n.y)*.5+.5,.9); oC=vec4(float(m)/15.,31./255.,0.,1.); }`;
 
 /* shadows: how far the light of the far cairn, and the moon, can see */
 export const shadeV = (stone: boolean) => `${HEAD}${PLACE(stone)}
@@ -94,21 +94,24 @@ float lit(vec3 P,vec2 j){ vec4 q=uBeamM*vec4(P,1.); if(q.w<.1) return 0.; vec3 s
 `;
 export const lightF = (gems: number, cairns: number, farSize: number[], rise: number, base: number) => `${HEAD}${DITHER}${EYE}${TONE}${NIGHT}
 uniform sampler2D tA,tB,tC,tF; uniform highp sampler2D tD;
-uniform vec4 uGem[${gems}]; uniform vec4 uStone[${cairns}]; uniform vec4 uHalo[${HALOS}]; uniform vec4 uHaloC[${HALOS}]; uniform vec4 uMark; uniform vec3 uMarkC; uniform float uCome,uHole; uniform vec2 uBeyond; uniform float uLampOn; uniform vec4 uLantern; uniform float uDust;
+uniform vec4 uGem[${gems}]; uniform vec4 uStone[${cairns}]; uniform vec4 uHalo[${HALOS}]; uniform vec4 uHaloC[${HALOS}]; uniform vec4 uMark; uniform vec3 uMarkC; uniform float uCome,uHole; uniform vec2 uBeyond; uniform float uLampOn; uniform vec4 uLantern; uniform float uDust,uHim;
 out vec4 frag;
 float deep(vec2 a){ return away(texelFetch(tD,ivec2(a.x,uRes.y-1.-a.y),0).r); }
 ivec2 T(vec2 a){ return ivec2(a.x,uRes.y-1.-a.y); }
+bool drawn(vec2 s){ int g=int(texelFetch(tC,T(s),0).g*255.+.5); return g==30||g==31; }
+/* what stands between a stone and a light. The stones are felt for step by step, as thick as they look. He and his lantern are drawings without any thickness: the lantern hides nothing of its own light, and he hides only what lies behind his outline, seen from the light */
 float shade(vec3 P,vec3 L,float own,float d){
-  vec3 a=P-uCam,b=L-uCam; float r=length(L-P); const int N=20;
-  for(int i=0;i<N;i++){ float t=(float(i)+.45+d*.55)/float(N); t=(t*t*.985+.012)*max(.1,1.-own/r); vec3 q=mix(a,b,t); if(q.y<.6) continue; vec2 s=vec2(q.x/q.y*uEye.z+uEye.x,uEye.y-q.z/q.y*uEye.z); if(s.x<0.||s.y<0.||s.x>=uRes.x||s.y>=uRes.y) continue; float g=q.y-deep(floor(s)); if(g>.05+.004*q.y+.05*t&&g<1.5) return 0.; }
+  vec3 a=P-uCam,b=L-uCam; { float t=(uHim-a.y)/(b.y-a.y); if(t>0.&&t<1.){ vec3 q=mix(a,b,t); vec2 s=floor(vec2(q.x/q.y*uEye.z+uEye.x,uEye.y-q.z/q.y*uEye.z)); if(s.x>=0.&&s.y>=0.&&s.x<uRes.x&&s.y<uRes.y&&int(texelFetch(tC,T(s),0).g*255.+.5)==31) return 0.; } }
+  float r=length(L-P); const int N=20;
+  for(int i=0;i<N;i++){ float t=(float(i)+.45+d*.55)/float(N); t=(t*t*.985+.012)*max(.1,1.-own/r); vec3 q=mix(a,b,t); if(q.y<.6) continue; vec2 s=vec2(q.x/q.y*uEye.z+uEye.x,uEye.y-q.z/q.y*uEye.z); if(s.x<0.||s.y<0.||s.x>=uRes.x||s.y>=uRes.y) continue; float g=q.y-deep(floor(s)); if(g>.05+.004*q.y+.05*t&&g<1.5&&!drawn(floor(s))) return 0.; }
   return 1.;
 }
 void main(){
-  vec2 a=vec2(gl_FragCoord.x-.5,uRes.y-.5-gl_FragCoord.y); float d=bay(a), z=texelFetch(tD,T(a),0).r, D=away(z); vec3 ray=vec3((a.x+.5-uEye.x)/uEye.z,1.,(uEye.y-a.y-.5)/uEye.z), P=uCam+ray*D, col; int m=-1; bool sky=z>=1., he=false;
+  vec2 a=vec2(gl_FragCoord.x-.5,uRes.y-.5-gl_FragCoord.y); float d=bay(a), z=texelFetch(tD,T(a),0).r, D=away(z); vec3 ray=vec3((a.x+.5-uEye.x)/uEye.z,1.,(uEye.y-a.y-.5)/uEye.z), P=uCam+ray*D, col; int m=-1, tag_=0; bool sky=z>=1., he=false;
   float hush=0., calm=0.; for(int i=0;i<8;i++){ if(uHush[i]<=0.) continue; vec2 o=max(uQuiet[i].xy-a,a-uQuiet[i].zw); if(max(o.x,o.y)<0.) hush=max(hush,uHush[i]); calm=max(calm,uCalm[i]*smoothstep(20.,-2.,length(max(o,vec2(0.))))); }
   float far; vec2 lp=uLantern.xy; float ld=length((a-lp)*vec2(1.,1.06));
   if(!sky){
-    far=smoothstep(1.,4.5,P.y); vec4 A=texelFetch(tA,T(a),0),B=texelFetch(tB,T(a),0),C=texelFetch(tC,T(a),0); m=int(C.r*15.+.5); int tag=int(C.g*255.+.5); he=tag==30||tag==31; vec3 alb=pow(A.rgb,vec3(2.2)), N=normalize(B.rgb*2.-1.); float ao=B.a;
+    far=smoothstep(1.,4.5,P.y); vec4 A=texelFetch(tA,T(a),0),B=texelFetch(tB,T(a),0),C=texelFetch(tC,T(a),0); m=int(C.r*15.+.5); int tag=int(C.g*255.+.5); tag_=tag; he=tag==30||tag==31; vec3 alb=pow(A.rgb,vec3(2.2)), N=normalize(B.rgb*2.-1.); float ao=B.a;
     /* a dark line where one stone ends in front of another, a light one along the edges that face up */
     float line=1.; if(m!=6){ const vec2 E[4]=vec2[4](vec2(-1,0),vec2(1,0),vec2(0,1),vec2(0,-1)); for(int i=0;i<4;i++){ vec2 q=clamp(a+E[i],vec2(0.),uRes-1.); float o=texelFetch(tA,T(q),0).a, e=deep(q); if(abs(o-A.a)>.002&&e<D-.006*D-.03) line=.30; }
       if(line==1.&&m<3){ for(int i=0;i<2;i++){ vec2 q=max(a+(i==0?vec2(0,-1):vec2(-1,0)),vec2(0.)); if(abs(texelFetch(tA,T(q),0).a-A.a)<.002){ vec3 n=normalize(texelFetch(tB,T(q),0).rgb*2.-1.); if(dot(n,N)<.93&&N.z>n.z+.06) line=max(line,i==0?1.38:1.22); } } } }
@@ -116,10 +119,11 @@ void main(){
     float near_=0.; for(int i=0;i<8;i++){ float k=float(i)*.785+.4, r=i%2==0?3.:6.; float e=(D-deep(clamp(a+floor(vec2(cos(k),sin(k))*r+.5),vec2(0.),uRes-1.)))*uEye.z/D; near_+=step(r*.55,e)*step(e,r*9.); } if(m!=7) ao*=1.-.62*near_/8.;
     alb*=line; ao=steps(ao,8.,d,.5);
     vec3 li=mix(HR(4),HR(3),N.z*.5+.5)*(.28+ao*.92);
-    vec4 q=uMoonM*vec4(P+N*.06,1.); vec3 s=q.xyz*.5+.5; float moon=(s.x<0.||s.y<0.||s.x>1.||s.y>1.)?1.:step(s.z-.0012,textureLod(tMoon,s.xy,0.).r); if(m==7) moon=.6; moon*=steps(max(0.,dot(N,normalize(vec3(-.24,-.60,.76)))),4.,d,.3); li+=moon*HR(5)*(m==7?1.9:1.);
+    vec4 q=uMoonM*vec4(P+N*.06,1.); vec3 s=q.xyz*.5+.5; float moon=(s.x<0.||s.y<0.||s.x>1.||s.y>1.)?1.:step(s.z-.0012,textureLod(tMoon,s.xy,0.).r); if(m==7) moon=.6; moon*=steps(max(0.,dot(N,normalize(vec3(-.24,-.60,.76)))),4.,d,.3); li+=moon*HR(5)*(m==7?4.2:1.);
     for(int i=0;i<${gems};i++){ vec3 v=uGem[i].xyz-P; float r=length(v), R=abs(uGem[i].w); if(r<R*4.){ float k=steps(max(0.,dot(N,v)/r*.7+.3)*.55/(1.+r*r/(R*R*.55))*smoothstep(R*4.,R*2.,r),7.,d,.5); li+=k*(uGem[i].w>0.?vec3(.34,.13,.92):vec3(.08,.36,.95)); } }
     for(int i=0;i<${cairns};i++){ if(uStone[i].w<=0.) continue; vec3 v=uStone[i].xyz-P; float r=length(v), s=i==0?3.4:1.25; float k=max(0.,dot(N,v)/r*.8+.2)*1.5/(1.+r*r/(s*s))*smoothstep(s*6.,s*2.,r)*uStone[i].w; k=steps(k,7.,d,.4); li+=k*mix(vec3(1.,.30,.09),vec3(1.,.66,.34),min(1.,k)); }
-    for(int i=0;i<${LIGHTS};i++){ if(uLight[i].w<=0.) continue; vec3 v=uLight[i].xyz-P; float r=length(v), e=r/uLightC[i].w, nl=dot(N,v)/r; float k=max(0.,nl*.84+.16)*3.9/(1.+e*e/4.2)*smoothstep(13.,3.5,e)*uLight[i].w*(.45+.55*ao)*(i==0?1.:1.-.80*smoothstep(.22,.80,-v.z/r));
+    /* the lantern's light runs on over the ground ahead of him and fades there; on what stands upright it is gone before the gate. On him (31) it also comes back a little from the stones around, or his back would be black */
+    for(int i=0;i<${LIGHTS};i++){ if(uLight[i].w<=0.) continue; vec3 v=uLight[i].xyz-P; float r=length(v), e=r/uLightC[i].w, nl=dot(N,v)/r; float k=max(0.,tag==31?nl*.62+.50:nl*.84+.16)*3.9/(1.+e*e/(i==0?5.2:4.2))*(i==0?smoothstep(mix(6.7,12.5,smoothstep(.3,.8,N.z)),2.4,e):smoothstep(13.,3.5,e))*uLight[i].w*(.45+.55*ao)*(i==0?1.:1.-.80*smoothstep(.22,.80,-v.z/r));
       if(k>.03){ if(m!=3&&m!=7&&m!=6) k*=mix(.07,1.,shade(P+N*.06,uLight[i].xyz,i==0?.25:.85,d)); k=steps(min(k,2.5),6.,d,m==7?.16:.34); vec3 c=uLightC[i].rgb; li+=k*(i==0?mix(uFire[0],uFire[1],smoothstep(.0,1.25,k)):mix(c*c*.92,mix(c,vec3(1.),.30),smoothstep(.0,1.25,k))); } }
     if(uSpark.w>0.){ vec3 v=uSpark.xyz-P; float r=length(v); float k=max(0.,dot(N,v)/r*.8+.2)*2.6/(1.+r*r/1.6)*smoothstep(9.,3.,r)*uSpark.w; k=steps(min(k,2.5),6.,d,.34); li+=k*mix(uSparkC*uSparkC*.9,mix(uSparkC,vec3(1.),.35),smoothstep(0.,1.2,k)); }
     /* the light from behind the gate: long, low and warm. Its shadows are drawn from where it stands */
@@ -152,7 +156,7 @@ void main(){
         g+=lit(q,vec2(0.))*(q.y>-.2?.16:exp(-max(0.,-1.-q.y)/4.2)*ray_*(.72+.9*exp(-max(0.,q.z-.75)*.8)+uDust*1.4*exp(-max(0.,q.z-.75)*.45))); } g*=(e-b0)/float(N); }
     g=1.-exp(-g*.092*uBeam.w); g=steps(g,26.,d,.8); if(sky||P.y>1.) g*=.42; col+=g*mix(mix(vec3(.98,.255,.115),vec3(1.08,.70,.33),smoothstep(.0,.62,g)),mix(vec3(.10,.17,.50),vec3(.34,.50,.95),smoothstep(.0,.62,g)),uHole); }
   { vec3 glow=uLampOn*.46/(1.+ld*ld/170.)*smoothstep(80.,12.,ld)*uFire[2]; for(int i=0;i<${HALOS};i++){ if(uHalo[i].w<=0.) continue; float r=length(a-uHalo[i].xy)/uHalo[i].z; glow+=uHalo[i].w*.40/(1.+r*r*.9)*smoothstep(8.,1.5,r)*uHaloC[i].rgb*uHaloC[i].rgb; }
-    float k=max(glow.r,max(glow.g,glow.b))*(m==7?.25:m==6?0.:.62); if(k>.001) col+=glow/max(glow.r,max(glow.g,glow.b))*steps(k,30.,d,.75); }
+    float k=max(glow.r,max(glow.g,glow.b))*(tag_==31?.08:m==7?.25:m==6?0.:.62); if(k>.001) col+=glow/max(glow.r,max(glow.g,glow.b))*steps(k,30.,d,.75); }
   frag=vec4(tone(col)*al+tone(max(vec3(0.),col-was))*(1.-al)*uCome,al);
 }`;
 

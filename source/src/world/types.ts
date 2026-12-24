@@ -29,7 +29,7 @@ export type Hour = {
 /** "eye": you stand somewhere and look (things get smaller with distance). "side": a drawing seen exactly from the side, as long as you like. */
 export type Camera =
   /** focal length in pixels, column and row the eye looks at, height of the eye, distance of the main figure, looking down in degrees */
-  | { kind: "eye"; focal: number; col: number; row: number; eye: number; stand: number; pitch?: number }
+  | { kind: "eye"; focal: number; col: number; row: number; eye: number; stand: number; pitch?: number; /** all of these but eye and stand may change from picture to picture: the place sets `lens` */ free?: boolean }
   /** pixels for one metre, where metre 0/0/0 lies in the picture, distance given to it, looking down in degrees, nearest distance and depth of the maps */
   | { kind: "side"; ppm: number; col: number; row: number; stand: number; pitch: number; near: number; range: number };
 
@@ -89,7 +89,7 @@ export type Place = {
   /** strength of the light that hangs in the air, 1 as on the first screen */
   haze?: number;
   /** your own lines of GLSL: `top` before main(), `cut` may empty the pixel (C=vec4(0.)), `sky` changes `col` behind the maps, `lit` changes `li` on them, `over` is the last word on `col` */
-  glsl?: { top?: string; cut?: string; sky?: string; lit?: string; /** after the light, before the air: what fades here lies behind the glow and the lantern */ fade?: string; over?: string };
+  glsl?: { top?: string; cut?: string; sky?: string; lit?: string; /** after the light, before the air: what fades here lies behind the glow and the lantern */ fade?: string; over?: string; /** after everything else: `frag` is finished, light times how much of it is there */ end?: string };
   /** names of your own uniforms (declare them in glsl.top) */
   uniforms?: string[];
   /** your own picture, as sampler tX */

@@ -13,17 +13,18 @@ export function frag(o: Place) {
   const c = o.camera, [W, H] = o.size, eye = c.kind === "eye", p = ((c.pitch ?? 0) * Math.PI) / 180, sp = f(Math.sin(p)), cp = f(Math.cos(p)), lay = o.layers, main = lay ? lay.findIndex((l) => l.speed === 1) : 0, mw = lay ? lay[main].rect.w : W, mh = lay ? lay[main].rect.h : H;
   const NG = o.gems?.length ?? 0, NS = o.glows?.length ?? 0, NL = o.lamps ?? 0, L = o.robot.lamp, z = o.robot.size, R = o.river, K = o.clouds, S = o.sky, M = o.disc, far = o.far, lantern = o.lantern !== false, bias = f(o.bias ?? .05), gr = o.grain ?? 1, w34 = f(.34 * gr), soft = f(.65 * gr), hard = f(1 - .65 * gr);
   /* the camera, both ways: picture and distance to place in the world, and back */
+  const free = c.kind === "eye" && c.free, tilt = c.kind === "eye" && (c.pitch || free), fo = free ? "uLens.x" : f(c.kind === "eye" ? c.focal : 1), co = free ? "uLens.y" : f(c.col), ro = free ? "uLens.z" : f(c.row), sq = free ? "uTilt.x" : sp, cq = free ? "uTilt.y" : cp;
   const cam = c.kind === "eye"
-    ? !c.pitch ? `const float F=${f(c.focal)};
-vec3 at(vec2 a,float D){ return vec3((a.x+.5-${f(c.col)})/F*D,D-${f(c.stand)},${f(c.eye)}-(a.y+.5-${f(c.row)})/F*D); }
+    ? !tilt ? `const float F=${fo};
+vec3 at(vec2 a,float D){ return vec3((a.x+.5-${co})/F*D,D-${f(c.stand)},${f(c.eye)}-(a.y+.5-${ro})/F*D); }
 float away(vec3 q){ return q.y+${f(c.stand)}; }
-vec2 pic(vec3 q,float D){ return vec2(q.x/D*F+${f(c.col)},(${f(c.eye)}-q.z)/D*F+${f(c.row)}); }
+vec2 pic(vec3 q,float D){ return vec2(q.x/D*F+${co},(${f(c.eye)}-q.z)/D*F+${ro}); }
 vec3 turn(vec2 n){ return vec3(n.x,-sqrt(max(0.,1.-dot(n,n))),n.y); }`
-      : `const float F=${f(c.focal)};
-vec3 at(vec2 a,float D){ float u=(${f(c.row)}-a.y-.5)/F*D; return vec3((a.x+.5-${f(c.col)})/F*D,-${f(c.stand)}+D*${cp}+u*${sp},${f(c.eye)}-D*${sp}+u*${cp}); }
-float away(vec3 q){ return (q.y+${f(c.stand)})*${cp}-(q.z-${f(c.eye)})*${sp}; }
-vec2 pic(vec3 q,float D){ float u=(q.y+${f(c.stand)})*${sp}+(q.z-${f(c.eye)})*${cp}; return vec2(q.x/D*F+${f(c.col)},${f(c.row)}-u/D*F); }
-vec3 turn(vec2 n){ float t=sqrt(max(0.,1.-dot(n,n))); return vec3(n.x,n.y*${sp}-t*${cp},n.y*${cp}+t*${sp}); }`
+      : `${free ? "uniform vec3 uLens; uniform vec2 uTilt; // focal length, column and row straight ahead; the look downwards\n#define F uLens.x" : `const float F=${fo};`}
+vec3 at(vec2 a,float D){ float u=(${ro}-a.y-.5)/F*D; return vec3((a.x+.5-${co})/F*D,-${f(c.stand)}+D*${cq}+u*${sq},${f(c.eye)}-D*${sq}+u*${cq}); }
+float away(vec3 q){ return (q.y+${f(c.stand)})*${cq}-(q.z-${f(c.eye)})*${sq}; }
+vec2 pic(vec3 q,float D){ float u=(q.y+${f(c.stand)})*${sq}+(q.z-${f(c.eye)})*${cq}; return vec2(q.x/D*F+${co},${ro}-u/D*F); }
+vec3 turn(vec2 n){ float t=sqrt(max(0.,1.-dot(n,n))); return vec3(n.x,n.y*${sq}-t*${cq},n.y*${cq}+t*${sq}); }`
     : `const float F=${f(c.ppm)};
 vec3 at(vec2 a,float D){ float u=(${f(c.row)}-a.y-.5)/F, e=D-${f(c.stand)}; return vec3((a.x+.5-${f(c.col)})/F,u*${sp}+e*${cp},u*${cp}-e*${sp}); }
 float away(vec3 q){ return q.y*${cp}-q.z*${sp}+${f(c.stand)}; }
@@ -156,6 +157,7 @@ void main(){
   col*=uDawn;
   col=col/(1.+max(vec3(0.),col-.75)*.55);
   frag=vec4(pow(clamp(col,0.,1.),vec3(1./2.2))*al,al);
+  ${o.glsl?.end ?? ""}
 }`;
 }
 

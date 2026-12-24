@@ -6,7 +6,7 @@ export const LAND = info as unknown as { head: number[]; lake: { x: number; y: n
 export const MAT = { rock: 0, snow: 1, path: 2, violet: 3, blue: 4, water: 5, earth: 6, fir: 7 };
 const hex = (h: string): V3 => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as V3;
 const STONE = ["#8b86a0", "#79778f", "#6a6b86"].map(hex), EARTH = hex("#66667f"), SNOW = hex("#c9d6ee"), GRASS = hex("#5b6f7c"), WAY = hex("#c9b8a2"), FIR = ["#33485e", "#3b5466", "#2c4056"].map(hex), VIO = hex("#9a6ce8"), BLU = hex("#6fb8f8"), CAIRN = ["#a3604c", "#c97a5c"].map(hex);
-export type Mesh = { pos: Float32Array; nrm: Int8Array; col: Uint8Array; count: number };
+export type Mesh = { pos: Float32Array; nrm: Int8Array; col: Uint8Array; count: number; /** from this corner on it is the one who sits beside the light: he can get up and go */ him: number };
 
 const sub3 = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 export async function land(cairns: V3[]): Promise<Mesh> {
@@ -29,9 +29,10 @@ export async function land(cairns: V3[]): Promise<Mesh> {
     else { const r = s * .17, lx = Math.cos(t) * .3 * s * .5, ly = Math.sin(t) * .3 * s * .5, col = k === 2 ? VIO : BLU, m = k === 2 ? MAT.violet : MAT.blue; for (let q = 0; q < 6; q++) { const g = (q / 6) * 6.2832 + t, h = ((q + 1) / 6) * 6.2832 + t, p = (f: number, a: number, e: number): V3 => [x + Math.cos(f) * r * e + lx * a, y + Math.sin(f) * r * e + ly * a, z + s * a], c = dim(col, q % 2 ? 1.12 : .8); tri(p(g, 0, .8), p(h, 0, .8), p(h, .66, 1), c, m, [.6, .6, 1]); tri(p(g, 0, .8), p(h, .66, 1), p(g, .66, 1), c, m, [.6, 1, 1]); tri(p(g, .66, 1), p(h, .66, 1), [x + lx, y + ly, z + s], dim(col, q % 2 ? 1.1 : 1.35), m, [1, 1, 1]); } }
   }
   for (const [x, y, z] of cairns) { stone(x, y, z + .10, .52, .55, CAIRN[0], MAT.rock); stone(x, y, z + .55, .38, .6, CAIRN[1], MAT.rock); }
+  { const l = LAND.lake, n = 40; for (let q = 0; q < n; q++) { const p = (i: number): V3 => [l.x + Math.cos((i / n) * 6.2832) * l.rx * 1.22, l.y + Math.sin((i / n) * 6.2832) * l.ry * 1.22, l.z]; tri(p(q), p(q + 1), [l.x, l.y, l.z], BLU, MAT.water, [1, 1, 1], true); } }
+  const him = P.length / 3;
   { /* somebody sits up there beside the light that waits: five pixels tall, crystal hair and all */
     const [X, Y, Z] = LAND.rock, box = (x: number, y: number, z: number, w: number, d: number, h: number, c: V3, m: number) => { const q = (i: number): V3 => [x + (i & 1 ? w : -w), y + (i & 2 ? d : -d), z + (i & 4 ? h : 0)]; for (const [a, b, e, f] of [[0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5], [4, 5, 7, 6]]) { const s = c; for (const t of [[a, b, e], [a, e, f]]) { const [i, j, k] = t.map(q); const mid = [(q(a)[0] + q(e)[0]) / 2 - x, (q(a)[1] + q(e)[1]) / 2 - y, (q(a)[2] + q(e)[2]) / 2 - z - h / 2], u = sub3(j, i), v = sub3(k, i), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; if (n[0] * mid[0] + n[1] * mid[1] + n[2] * mid[2] < 0) tri(i, k, j, s, m, [1, 1, 1]); else tri(i, j, k, s, m, [1, 1, 1]); } } };
     const x = X - 1.5, y = Y - 1.2; box(x, y, Z, .62, .7, .8, hex("#b9a184"), MAT.fir); box(x - .75, y + .1, Z + .5, .3, .4, .8, hex("#7a4a2c"), MAT.fir); box(x, y, Z + .8, .5, .4, .7, hex("#cbb697"), MAT.fir); box(x, y, Z + 1.5, .8, .5, 1.05, hex("#e0cfae"), MAT.fir); for (const [a, h, c] of [[-.6, .9, VIO], [0, 1.25, BLU], [.6, .9, VIO]] as [number, number, V3][]) box(x + a, y, Z + 2.5, .28, .3, h, c, c === VIO ? MAT.violet : MAT.blue); }
-  { const l = LAND.lake, n = 40; for (let q = 0; q < n; q++) { const p = (i: number): V3 => [l.x + Math.cos((i / n) * 6.2832) * l.rx * 1.22, l.y + Math.sin((i / n) * 6.2832) * l.ry * 1.22, l.z]; tri(p(q), p(q + 1), [l.x, l.y, l.z], BLU, MAT.water, [1, 1, 1], true); } }
-  return { pos: new Float32Array(P), nrm: new Int8Array(N), col: new Uint8Array(Q), count: P.length / 3 };
+  return { pos: new Float32Array(P), nrm: new Int8Array(N), col: new Uint8Array(Q), count: P.length / 3, him };
 }

@@ -33,7 +33,7 @@ export class World {
   protected gl!: WebGL2RenderingContext; protected u: Record<string, WebGLUniformLocation | null> = {};
   protected base: Uint8ClampedArray[] = []; protected live: Uint8Array[] = []; protected art!: { colour: Pic; facing: Pic; lantern: Pic };
   private _depth!: Float32Array; private _raf = 0; private _timer = 0; private _last = 0; private _carry = 0; private _touched = 0; private _seen = true; private _asleep = false; private _drawn = ""; private _dirty: Box[] = []; private _grown = false;
-  protected ready = false; protected born = 0;
+  protected ready = false; protected born = 0; /** the time of this frame: the same for every place that is drawn in it */ protected clock = 0;
   /** size of the main strip in the maps */ readonly mw: number; readonly mh: number; private _main: number;
   /** how far the stage reaches above and below the window, in css pixels: behind the bars of a phone. The size, the boxes and all points a place is told are those of the whole stage. Living sets it before frame() */ beyond = { up: 0, down: 0 };
   /** css pixels for one picture pixel; picture pixel in the upper left corner of the canvas; canvas size */
@@ -55,7 +55,7 @@ export class World {
 
   constructor(protected canvas: HTMLCanvasElement, readonly def: Place, readonly still: boolean) {
     this._main = def.layers ? def.layers.findIndex((l) => l.speed === 1) : 0; const r = def.layers?.[this._main].rect; this.mw = r?.w ?? def.size[0]; this.mh = r?.h ?? def.size[1];
-    this.hour = def.hour; this.fire = def.fire ?? AMBER; this.glow = (def.glows ?? []).map(() => 0); this.falling = def.snow ?? 0; this.disc = { x: def.disc?.x ?? 0, y: def.disc?.y ?? 0 };
+    this.hour = def.hour; this.fire = def.fire ?? AMBER; this.glow = (def.glows ?? []).map(() => 0); this.falling = def.snow ?? 0; this.disc = { x: def.disc?.x ?? 0, y: def.disc?.y ?? 0 }; const c = def.camera; if (c.kind === "eye") this.lens = { focal: c.focal, col: c.col, row: c.row, pitch: c.pitch ?? 0 };
   }
 
   // ------------------------------------------------------------------ for a place to fill in
@@ -90,7 +90,7 @@ export class World {
     await this.whenCalm();
     if (gl.isContextLost()) throw new Error("context lost"); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(parts.map((s) => gl.getShaderInfoLog(s)).join(" ") || "link");
     this.marks.linked = performance.now(); gl.useProgram(p); gl.bindVertexArray(gl.createVertexArray());
-    for (const n of ["uRes", "uOff", "uSkyOff", "uFarOff", "uTick", "uDawn", "uSnow", "uGust", "uLamp", "uLantern", "uFire", "uHour", "uNight", "uStone", "uStoneAt", "uGem", "uBulb", "uBulbCol", "uBulbAt", "uLay", "uReach", "uQuiet", "uDisc", "uVeil", ...(o.uniforms ?? [])]) this.u[n] = gl.getUniformLocation(p, n);
+    for (const n of ["uRes", "uOff", "uSkyOff", "uFarOff", "uTick", "uDawn", "uSnow", "uGust", "uLamp", "uLantern", "uFire", "uHour", "uNight", "uStone", "uStoneAt", "uGem", "uBulb", "uBulbCol", "uBulbAt", "uLay", "uReach", "uQuiet", "uDisc", "uVeil", "uLens", "uTilt", ...(o.uniforms ?? [])]) this.u[n] = gl.getUniformLocation(p, n);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     const [W, H] = o.size, put = (i: number, name: string, d: ArrayBufferView, w: number, h: number) => {
       gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, d);
@@ -113,8 +113,8 @@ export class World {
   // ------------------------------------------------------------------ where things are
   /** picture pixel and distance to metres: right, away from you, up */
   at(px: number, row: number, D: number): RGB {
-    const c = this.def.camera, p = ((c.pitch ?? 0) * Math.PI) / 180, s = Math.sin(p), k = Math.cos(p);
-    if (c.kind === "eye") { const x = ((px + .5 - c.col) / c.focal) * D, u = ((row + .5 - c.row) / c.focal) * D; return c.pitch ? [x, -c.stand + D * k - u * s, c.eye - D * s - u * k] : [x, D - c.stand, c.eye - u]; }
+    const c = this.def.camera, l = this.lens, p = ((c.kind === "eye" ? l.pitch : c.pitch) * Math.PI) / 180, s = Math.sin(p), k = Math.cos(p);
+    if (c.kind === "eye") { const x = ((px + .5 - l.col) / l.focal) * D, u = ((row + .5 - l.row) / l.focal) * D; return l.pitch ? [x, -c.stand + D * k - u * s, c.eye - D * s - u * k] : [x, D - c.stand, c.eye - u]; }
     const u = (c.row - row - .5) / c.ppm, e = D - c.stand; return [(px + .5 - c.col) / c.ppm, u * s + e * k, u * k - e * s];
   }
   private _code(D: number) { const c = this.def.camera; return Math.round(clamp(c.kind === "eye" ? 4 / D : 1 - (D - c.near) / c.range, 0, 1) * 65535); }
@@ -139,6 +139,8 @@ export class World {
     if (this.canvas.width !== this.grid.w || this.canvas.height !== this.grid.h) { this.canvas.width = this.grid.w; this.canvas.height = this.grid.h; } this.canvas.style.width = `${this.grid.w * S}px`; this.canvas.style.height = `${this.grid.h * S}px`;
     this.level = this.off.y; this._screenKeep = keep.map((k) => ({ x: k.x / S, y: k.y / S, w: k.w / S, h: k.h / S })); this._quiet = quiet.slice(0, QUIET).flatMap((k) => [(k.x - 16) / S, (k.y - 16) / S, (k.x + k.w + 16) / S, (k.y + k.h + 16) / S]); while (this._quiet.length < QUIET * 4) this._quiet.push(0); this._follow(); this.redraw();
   }
+  /** the eye of a place whose camera is `free`: focal length, column and row straight ahead, degrees downwards. For all others what the camera says */
+  lens = { focal: 1, col: 0, row: 0, pitch: 0 };
   private _screenKeep: Box[] = []; private _follow() { this.keep = this._screenKeep.map((k) => ({ ...k, x: k.x + this.off.x, y: k.y + this.off.y })); }
   /** scale and upper left corner for a window. Override it */
   framing(w: number, h: number, zone: Box): { scale: number; off: { x: number; y: number } } { const scale = World.scaleFor(zone, { w: 160, h: 160 }); return { scale, off: { x: Math.round((this.mw - w / scale) / 2), y: Math.round((this.mh - h / scale) / 2) } }; }
@@ -184,7 +186,7 @@ export class World {
   // ------------------------------------------------------------------ time
   /** one step of time, without drawing. The page's clock calls it; it can also be called by hand, for frames at even distances */
   advance(dt: number, now = performance.now()) {
-    let busy = false, ticked = false; this._carry += dt * 12; while (this._carry >= 1 && !this.still) { this._carry--; this.tick++; ticked = true; }
+    this.clock = now; let busy = false, ticked = false; this._carry += dt * 12; while (this._carry >= 1 && !this.still) { this._carry--; this.tick++; ticked = true; }
     const age = (now - this.born) / 1000, L = this.lamp;
     if (!this.still && !this.lit && age < 1.1) { L.power = age < .25 ? 0 : clamp((age - .25) / .55, 0, 1) * (1.12 - .12 * clamp((age - .7) / .4, 0, 1)); busy = true; } else L.power = 1;
     if (this.step(dt, ticked)) busy = true;
@@ -256,7 +258,7 @@ export class World {
     if (d.layers) gl.uniform4fv(u.uLay, d.layers.flatMap((l, k) => { const q = slide(l.speed); return [q[0] + (l.x ?? 0), (l.floor ? l.rect.h - this.grid.h + l.y : q[1] - l.y) - (this.low[k] ?? 0), l.repeat ? 1 : l.ends ? -1 : 0, l.away ?? 0]; }));
     if (d.disc) gl.uniform3f(u.uDisc, this.disc.x, this.disc.y, this.discPower);
     gl.uniform3fv(u.uHour, [...h.sky, h.up, h.low, h.key, h.air, h.halo, h.snow, h.deep, h.far, ...h.cloud].flat()); gl.uniform2f(u.uNight, h.stars, h.river); gl.uniform3fv(u.uFire, [...this.fire.edge, ...this.fire.core, ...this.fire.air]);
-    gl.uniform1f(u.uVeil, this.veil); gl.uniform1f(u.uTick, this.tick); gl.uniform1f(u.uDawn, this.on); gl.uniform1f(u.uSnow, this.still ? 0 : this.falling); gl.uniform1f(u.uGust, 1); gl.uniform1f(u.uReach, eye ? Math.max(1, L.D / d.camera.stand) : 1);
+    gl.uniform1f(u.uVeil, this.veil); if (d.camera.kind === "eye" && d.camera.free) { const l = this.lens, p = (l.pitch * Math.PI) / 180; gl.uniform3f(u.uLens, l.focal, l.col, l.row); gl.uniform2f(u.uTilt, Math.sin(p), Math.cos(p)); } gl.uniform1f(u.uTick, this.tick); gl.uniform1f(u.uDawn, this.on); gl.uniform1f(u.uSnow, this.still ? 0 : this.falling); gl.uniform1f(u.uGust, 1); gl.uniform1f(u.uReach, eye ? Math.max(1, L.D / d.camera.stand) : 1);
     gl.uniform4f(u.uLamp, p[0], p[1], p[2], L.power * fl); gl.uniform4f(u.uLantern, Math.round(L.x), Math.round(L.y), L.swing, this.inHand() ? 1 : 0);
     if (d.glows?.length) gl.uniform4fv(u.uStone, d.glows.flatMap(([x, y, D], i) => { const q = this.at(x, y, D); return [q[0], q[1] - .25 - (eye ? D * .006 : 0), q[2], this.glow[i] * (1 + .03 * Math.sin(this.tick * .5 + i * 2))]; }));
     if (d.lamps) { const b = this.bulbs, n = d.lamps, a = new Float32Array(n * 4), c = new Float32Array(n * 4), s = new Float32Array(n * 3); for (let i = 0; i < Math.min(n, b.length); i++) { const q = this.at(b[i].x, b[i].y, b[i].D); a.set([...q, b[i].power * (this.still ? 1 : 1 + .05 * Math.sin(this.tick * 1.3 + i * 2.1))], i * 4); c.set([...b[i].colour, b[i].reach ?? 1], i * 4); s.set([b[i].x, b[i].y, b[i].size ?? 8], i * 3); } gl.uniform4fv(u.uBulb, a); gl.uniform4fv(u.uBulbCol, c); gl.uniform3fv(u.uBulbAt, s); }

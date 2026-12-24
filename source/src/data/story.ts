@@ -48,7 +48,7 @@ export const COMES: Cue = [.02, .74], GOES: Cue = [1.4, 1.74];
 export const SNOW: Cue = [.3, 1.8];
 
 /** the names of the models are lit one after the other: when each of SHOWN has its turn */
-export const NAMES = [1.12, 1.46, 1.8] as const;
+export const NAMES = [1.28, 1.62, 1.96] as const;
 
 export const STORY = {
   /* 1. The light goes up the mountain. The first words are not fixed here: they leave by themselves, with the page. Then, on the empty night, what a cairn says */
@@ -63,12 +63,12 @@ export const STORY = {
   control: part({ long: 4.8, over: .74, by: "cleft", at: 1.0, rest: 1.6, stays: [1.06, 2.1, 2.6, 3.12, 3.7],
     cues: { head: [.62, .86, 1.34, 1.44], lead: [.7, .9, 1.34, 1.44], calls: [1.56, 1.68, 3.26, 3.36], answer: [1.8, 1.86, 3.26, 3.36], terms: [3.36, 3.5, 3.86, 3.96] } }),
   /* 4. The valley. Seen through the gate, then from far above. Five ways are lit one after the other, and stay. */
-  "keep-going": part({ long: 3.5, over: .82, by: "gate", at: 1.12, rest: 2.4, stays: [1.16, 2.4],
+  "keep-going": part({ long: 3.8, over: .82, by: "gate", at: 1.12, rest: 2.4, stays: [1.16, 2.4],
     cues: { head: [.84, 1.06, 2.66, 2.76], lead: [.92, 1.1, 2.66, 2.76], all: [.9, 1, 2.66, 2.76], ways: [1.24, 1.42, 1.6, 1.78, 1.96] },
     narrow: { head: [.84, 1.02, 1.24, 1.32], lead: [.9, 1.06, 1.24, 1.32], ways: [1.34, 1.5, 1.66, 1.82, 1.98] } }),
-  /* 5. The fire. The lantern comes near, all names stand there, three of them are lit. */
-  fire: part({ long: 3.42, over: .72, by: "flight", at: 1.06, rest: 1.3, stays: [1.06, 1.34, 1.68, 2.04],
-    cues: { head: [.6, .84, 2.2, 2.32], lead: [.7, .9, 2.2, 2.32], names: [.88, 1.04, 2.2, 2.32] } }),
+  /* 5. The fire. One flight: the eye comes down from the valley to the lantern on the lone rock (src/places/flight.ts). All names stand there, three of them are lit. */
+  fire: part({ long: 3.58, over: 1.02, by: "flight", at: 1.22, rest: 1.46, stays: [1.22, 1.5, 1.84, 2.2],
+    cues: { head: [.76, 1.0, 2.36, 2.48], lead: [.86, 1.06, 2.36, 2.48], names: [1.04, 1.2, 2.36, 2.48] } }),
   /* 6. The camp. What the stones mean is said in the dark, then five faces. */
   team: part({ long: 3.3, over: 1.1, by: "dark", at: 1.34, rest: 2.3, stays: [.72, 2.2],
     cues: { quote: [.2, .24, .8, .88], promise: [.24, .34, .44, .54], head: [1.0, 1.24, 2.46, 2.56], all: [1.3, 1.32, 2.46, 2.56], people: [1.36, 1.48, 1.6, 1.72, 1.84], join: [1.94, 2.06, 2.46, 2.56] } }),

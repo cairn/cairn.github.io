@@ -104,7 +104,7 @@ export abstract class Solid extends World {
   /** from the world to what the engine counts in: the eye stands at 0 / -stand / eye */
   here(p: readonly number[]): RGB { const c = this.def.camera, s = Math.sin(this.turn), k = Math.cos(this.turn), e = c.kind === "eye" ? c.eye : 0; return [p[0] * k - p[1] * s - this.cam[0], p[0] * s + p[1] * k - this.cam[1] - c.stand, p[2] - this.cam[2] + e]; }
   /** from the world to the maps: column, row, distance */
-  spot(p: readonly number[]): RGB { const c = this.def.camera; if (c.kind !== "eye") throw new Error("eye camera only"); const q = this.here(p), t = ((c.pitch ?? 0) * Math.PI) / 180, s = Math.sin(t), k = Math.cos(t), y = q[1] + c.stand, z = q[2] - c.eye, D = y * k - z * s, u = y * s + z * k; return [(q[0] / D) * c.focal + c.col, c.row - (u / D) * c.focal, D]; }
+  spot(p: readonly number[]): RGB { const c = this.def.camera; if (c.kind !== "eye") throw new Error("eye camera only"); const q = this.here(p), l = this.lens, t = (l.pitch * Math.PI) / 180, s = Math.sin(t), k = Math.cos(t), y = q[1] + c.stand, z = q[2] - c.eye, D = y * k - z * s, u = y * s + z * k; return [(q[0] / D) * l.focal + l.col, l.row - (u / D) * l.focal, D]; }
   /** set your own uniforms of paint and after */
   protected mine(_u: Prog["u"], _gl: WebGL2RenderingContext): void {}
   /** a text of everything that changes the stones besides the camera, the sun and the parts */
@@ -121,14 +121,14 @@ export abstract class Solid extends World {
     this.meshes = this.meshes.map((m) => ({ ...m, data: m.data.subarray(0, 0) })); gl.bindVertexArray(this.none); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
   protected compose(all: boolean) {
-    const first = !this.built; if (first) this.build(); const gl = this.gl, key = [this.look(), this.sight(), ...this.cam.map((v) => v.toFixed(4)), this.turn.toFixed(4), ...this.sunward.map((v) => v.toFixed(4)), this.sunPower.toFixed(3), this.off.x, this.off.y, this.grid.w, this.grid.h, this.parts.map((q) => q.map((v) => v.toFixed(3)))].join(); if (!all && key === this.before) return; this.before = key;
+    const first = !this.built; if (first) this.build(); const gl = this.gl, key = [this.look(), this.sight(), ...this.cam.map((v) => v.toFixed(4)), this.turn.toFixed(4), ...Object.values(this.lens).map((v) => v.toFixed(3)), ...this.sunward.map((v) => v.toFixed(4)), this.sunPower.toFixed(3), this.off.x, this.off.y, this.grid.w, this.grid.h, this.parts.map((q) => q.map((v) => v.toFixed(3)))].join(); if (!all && key === this.before) return; this.before = key;
     this.own.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); }); super.compose(all); this.stones(); this.out.tex.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
     if (first) gl.flush(); // a canvas nobody sees keeps its orders to itself: do the first, long one now, while the place is still a window away
   }
   /** the sun looks at the stones from far away: a box round shadeAt */
   private sunBox() { const L = norm(this.sunward), s = norm([L[1], -L[0], 0]), u: RGB = [s[1] * L[2] - s[2] * L[1], s[2] * L[0] - s[0] * L[2], s[0] * L[1] - s[1] * L[0]], c = this.here(this.shadeAt.at), cm = this.def.camera, e: RGB = [c[0], c[1] + cm.stand, c[2] - (cm.kind === "eye" ? cm.eye : 0)], r = this.shadeAt.r, row = (v: RGB, k: number) => [v[0] / k, v[1] / k, v[2] / k, -(v[0] * e[0] + v[1] * e[1] + v[2] * e[2]) / k], X = row(s, r), Y = row(u, r), Z = row([-L[0], -L[1], -L[2]], r * 4); return { m: [X[0], Y[0], Z[0], 0, X[1], Y[1], Z[1], 0, X[2], Y[2], Z[2], 0, X[3], Y[3], Z[3], 1], side: s }; }
   private stones() {
-    const gl = this.gl, c = this.def.camera, t = (((c.kind === "eye" ? c.pitch : 0) ?? 0) * Math.PI) / 180, [W, H] = MAP, o = this.solidDef, L = norm(this.sunward), box = this.sunBox(), F = c.kind === "eye" ? c.focal : 1, row = c.kind === "eye" ? c.row : 0, col = c.kind === "eye" ? c.col : 0;
+    const gl = this.gl, c = this.def.camera, l = this.lens, t = (l.pitch * Math.PI) / 180, [W, H] = MAP, o = this.solidDef, L = norm(this.sunward), box = this.sunBox(), F = l.focal, row = l.row, col = l.col;
     const set = (u: Prog["u"]) => { gl.uniform3f(u.uCam, ...this.cam); gl.uniform3f(u.uTurn, Math.cos(this.turn), Math.sin(this.turn), 0); gl.uniform2f(u.uTilt, Math.sin(t), Math.cos(t)); gl.uniform4f(u.uLens, F, col, row, 0); gl.uniform4fv(u.uPart, this.parts.flat()); gl.uniform1f(u.uPivot, this.pivot); gl.uniformMatrix4fv(u.uSunM, false, box.m); gl.uniform1f(u.uTick, this.tick); }, all = (u: Prog["u"]) => { for (const v of this.vao) { gl.bindVertexArray(v.a); gl.uniform3f(u.uLo, v.m.lo[0], v.m.lo[1], v.m.lo[2]); gl.uniform3f(u.uSpan, v.m.hi[0] - v.m.lo[0], v.m.hi[1] - v.m.lo[1], v.m.hi[2] - v.m.lo[2]); gl.drawArrays(gl.TRIANGLES, 0, v.n); } };
     const tex = (unit: number, t_: WebGLTexture, l: WebGLUniformLocation | null) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t_); gl.uniform1i(l, unit); };
     gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clearColor(0, 0, 0, 0); gl.clearDepth(1);

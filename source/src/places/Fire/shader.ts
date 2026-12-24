@@ -10,7 +10,11 @@ uniform vec4 uEast;     // column and row of the first light in the east, its wi
 uniform vec4 uSpark[14];// column, row, strength, 1: the old colour
 uniform vec4 uJewel[10];// crystals: place, height (below 0 blue)
 uniform vec4 uLight[6]; // small cairns: place, size
-vec3 edge_,core_,air_;
+uniform vec2 uShift;    // columns and rows by which the sky lies elsewhere, while the eye still comes down
+uniform vec4 uThru;     // 1: the valley is seen behind this picture; below this row, over so many rows, its cloud goes on instead of the sky; how much of the quiet behind the words is there
+vec3 edge_,core_,air_; float haze_=0.;
+/* a colour laid over a picture of which only a part is there */
+void lay(inout vec3 c,inout float al,vec3 v,float k){ float n=1.-(1.-al)*(1.-k); if(n>0.) c=(c*al*(1.-k)+v*k)/n; al=n; }
 /* from the dark rim of a fire to its white heart */
 vec3 ramp(float t,vec3 e,vec3 m,vec3 c){ vec3 r=mix(e*.34,mix(e,m,.35)*.80,smoothstep(0.,.34,t)); r=mix(r,m*1.06,smoothstep(.30,.60,t)); r=mix(r,mix(m,c,.70)*1.22,smoothstep(.58,.80,t)); return mix(r,mix(c,vec3(1.),.72)*1.42,smoothstep(.80,.97,t)); }
 float fl(vec2 p){ return vn(p)*.62+vn(p*2.3+5.)*.38; }
@@ -19,7 +23,7 @@ float cage(vec3 w,float d){ float h=length(w.xy), e=w.z/max(h,.001), t=atan(w.y,
 /* the way from a point to the flame, through what stands on the ground. The lantern itself is left out: cage() knows it better */
 float hide(vec3 P,vec3 L,float d,float r){ float far=max(0.,1.-1.7/r); for(int i=0;i<20;i++){ float t=(float(i)+.3+d*.7)/20.; t=t*t*far+.01; vec3 q=mix(P,L,t); float D=away(q); if(D<1.) continue; vec2 a=pic(q,D); if(a.x<0.||a.y<0.||a.x>=W||a.y>=H) continue; vec4 c=texelFetch(tC,ivec2(a),0); if((int(c.b*255.+.5)&7)==7) continue; float g=D-dec(c.rg); if(g>.05+.006*D+.05*t&&g<2.2) return 0.; } return 1.; }
 `;
-export const LIGHTS = { top: FIRE, lit: `
+export const LIGHTS = { top: FIRE, cut: `b=a-uShift;`, lit: `
   float rise=uShut.z; edge_=mix(uOld[0],uFire[0],clamp(rise,0.,1.)); core_=mix(uOld[1],uFire[1],clamp(rise,0.,1.)); air_=mix(uOld[2],uFire[2],clamp(rise,0.,1.));
   vec3 Lv=uFlame.xyz-P; float Lr=length(Lv), nl=dot(N,Lv)/Lr, ct=cos(uAt.w), st=sin(uAt.w); vec3 Lw=-Lv; Lw.xy=vec2(Lw.x*ct+Lw.y*st,-Lw.x*st+Lw.y*ct);
   float calm=mix(1.,uCalm.z,smoothstep(uCalm.x,uCalm.x+uCalm.y,a.x)), shut=uShut.y;
@@ -57,19 +61,22 @@ export const LIGHTS = { top: FIRE, lit: `
         float rim=smoothstep(.86,1.,length(gN.xy)); col=mix(col,e2*.16+HALO*.10,steps(rim,3.,d,.5)*.62); }
     }
     // light in the air round it. Small and far it is a star
-    float px=length((a+.5-uAt.xy)*vec2(1.,1.04)), R=clamp(uAt.z*1.35,7.,58.), ring=px/R, hz=uFlame.w*(1.-.55*uShut.y)*.50/(1.+ring*ring*1.25)*smoothstep(6.4,.8,ring)*calm; if(m==7) hz=0.; else if(glass) hz*=.25; else if(D<Fd-.2) hz*=.5;
-    float k=steps(hz,30.,d,.75); if(k>.004) col+=air_*k*1.25;
-    if(near_<1.){ float s=(1.-near_); float c0=step(px,1.1+uAt.z*.42)*s; float arm=max(step(abs(a.x+.5-uAt.x),.6)*step(abs(a.y+.5-uAt.y),2.5+uAt.z*.8),step(abs(a.y+.5-uAt.y),.6)*step(abs(a.x+.5-uAt.x),2.5+uAt.z*.8)); col=mix(col,core_*1.35,max(c0,arm*.55*s)); if(px<1.2) col=mix(col,vec3(1.5,1.35,1.1),s); }
-    for(int i=0;i<14;i++){ vec4 s=uSpark[i]; if(s.z<=0.) continue; vec2 e=abs(a+.5-s.xy); float o=max(e.x,e.y); if(o<.6) col=mix(col,mix(uFire[1],uOld[1],s.w)*1.45,step(d*.8,s.z)); else if(o<1.6&&min(e.x,e.y)<.6&&s.z>.6) col+=mix(uFire[0],uOld[0],s.w)*.30*s.z*calm; }
+    float px=length((a+.5-uAt.xy)*vec2(1.,1.04)), R=clamp(uAt.z*1.35,7.,58.), ring=px/R, hz=uFlame.w*(1.-.55*uShut.y)*.50/(1.+ring*ring*1.25)*smoothstep(6.4,.8,ring)*calm; if(uThru.x>.5) hz*=smoothstep(.6,5.,uAt.z); if(m==7) hz=0.; else if(glass) hz*=.25; else if(D<Fd-.2) hz*=.5;
+    float k=steps(hz,30.,d,.75); haze_=k; if(k>.004) col+=air_*k*1.25; bool on_=m>=0||glass||(free&&body>0.);
+    if(near_<1.){ float s=(1.-near_); float c0=step(px,1.1+uAt.z*.42)*s; float arm=max(step(abs(a.x+.5-uAt.x),.6)*step(abs(a.y+.5-uAt.y),2.5+uAt.z*.8),step(abs(a.y+.5-uAt.y),.6)*step(abs(a.x+.5-uAt.x),2.5+uAt.z*.8)); col=mix(col,core_*1.35,max(c0,arm*.55*s)); if(px<1.2) col=mix(col,vec3(1.5,1.35,1.1),s); if(max(c0,arm)*s>.3) on_=true; }
+    for(int i=0;i<14;i++){ vec4 s=uSpark[i]; if(s.z<=0.) continue; vec2 e=abs(a+.5-s.xy); float o=max(e.x,e.y); if(o<.6){ col=mix(col,mix(uFire[1],uOld[1],s.w)*1.45,step(d*.8,s.z)); on_=true; } else if(o<1.6&&min(e.x,e.y)<.6&&s.z>.6) col+=mix(uFire[0],uOld[0],s.w)*.30*s.z*calm; }
     { bool glass_=C.a>.002; // behind the words the picture keeps its breath: the same colours, hardly an edge
-      float q2=smoothstep(uCalm.x-(m==7||glass_?14.:48.),uCalm.x+uCalm.y,a.x); vec3 bg=mix(SKY1*1.05+SKY0*.10,AIR*.55,smoothstep(190.,330.,a.y)); bg=mix(bg,DEEP*2.4+AIR*.12,smoothstep(330.,450.,a.y)); col=mix(col,bg,steps(q2,8.,d,.9)*mix(.70,.82,smoothstep(300.,350.,a.y))); }
-    float out_=smoothstep(uCalm.w,uCalm.w+40.,a.y)*.93; col=mix(col,DEEP,steps(out_,8.,d,.8));
-    /* while the place comes, it grows out of its own light */ vec2 e_=max(uAt.xy-uOff,uOff+uRes-uAt.xy); al=steps(clamp((uVeil*1.45-length(a+.5-uAt.xy)/length(e_))/.4,0.,1.),16.,d,1.);
+      float q2=smoothstep(uCalm.x-(m==7||glass_?14.:48.),uCalm.x+uCalm.y,a.x); vec3 bg=mix(SKY1*1.05+SKY0*.10,AIR*.55,smoothstep(190.,330.,a.y)); bg=mix(bg,DEEP*2.4+AIR*.12,smoothstep(330.,450.,a.y)); al=uThru.x<.5||on_?1.:steps(smoothstep(uThru.y+uThru.z,uThru.y,b.y),16.,d,1.); lay(col,al,bg,steps(q2,8.,d,.9)*mix(.70,.82,smoothstep(300.,350.,a.y))*uThru.w); }
+    float out_=smoothstep(uCalm.w,uCalm.w+40.,a.y)*.93; lay(col,al,DEEP,steps(out_*uThru.w,8.,d,.8));
+    /* by itself, without the valley behind it, the place grows out of its own light */ if(uThru.x<.5){ vec2 e_=max(uAt.xy-uOff,uOff+uRes-uAt.xy); al=steps(clamp((uVeil*1.45-length(a+.5-uAt.xy)/length(e_))/.4,0.,1.),16.,d,1.); }
   }`,
+  end: `if(uThru.x>.5){ float q=(1.-al)*min(1.,haze_*1.2); frag+=vec4(pow(air_,vec3(1./2.2))*q,q*.6); }`,
 };
 
 /* the ground is painted point by point: snow with soft tongues instead of white triangles, a trodden path, and the soot and the wear of the lantern */
-export const PAINT = [`float fb3(vec3 p){ return n3(p)*.55+n3(p*2.1+7.)*.29+n3(p*4.3+3.)*.16; }`, `
+export const PAINT = [`uniform vec3 uFloor; float bay4(){ ivec2 i=ivec2(gl_FragCoord.xy)&3; const float B[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.); return (B[i.y*4+i.x]+.5)/16.; }
+float fb3(vec3 p){ return n3(p)*.55+n3(p*2.1+7.)*.29+n3(p*4.3+3.)*.16; }`, `
+  if(m!=7&&m!=6){ float e=min(min((W.z-uFloor.x)*.9,(W.y-uFloor.y)*.25),(uFloor.z-length(W.xy))*.34)+(n3(W*.8)-.5)*.9; if(e<bay4()) discard; }
   if(id==2){ float side=11.*sin(W.y/62.)*clamp((-W.y-14.)/70.,0.,1.), u=abs(W.x-side+2.2*(fb3(W*.10)-.5)*2.), r=length(W.xy), s=fb3(vec3(W.xy*.11,2.))+.35*(fb3(vec3(W.xy*.42,9.))-.5); vec3 e=c;
     float path=smoothstep(3.6,3.0,u); bool snow=N.z>.70&&s>(r<9.?.60:.50)+.10*path&&r>2.6; if(snow){ m=1; c=vec3(.585,.685,.860)*(.94+.10*n3(W*1.7)); if(s<(r<9.?.60:.50)+.10*path+.018) c*=.80; } else { m=path>.5?2:0; float g=exp2(floor(log2(uLens.x/(max(1.,vFar)*7.))+.5)), n=n3(W*g*vec3(1.,1.,2.)); c=mix(vec3(.140,.128,.150),vec3(.205,.166,.140),path)*(n<.38?.74:n>.66?1.22:1.); } }
   if(m==7){ float z=W.z, a=atan(W.y,W.x); float n=fb3(vec3(W.xy*2.6,z*2.6)), soot=smoothstep(3.62,4.5,z+.5*(n-.5))*.62+smoothstep(.10,.0,z)*.4; bool brass=c.r>c.b*1.9; float worn=n3(vec3(W.xy*9.,z*9.)); if(brass){ if(n>.60) c=mix(c,vec3(.10,.17,.13),.55); if(worn>.70) c*=1.45; } else { if(n<.36) c=mix(c,vec3(.150,.065,.032),.62); if(worn>.735) c*=1.55; if(n3(vec3(a*30.,z*2.,1.))>.80&&n>.5) c*=1.35; } c*=1.-soot; }

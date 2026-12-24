@@ -6,13 +6,16 @@ import type { WayId } from "../../data/ways";
 import { LAND, land, type V3 } from "./land";
 import { Painter, project, type Scene, type View } from "./paint";
 import { TIMES, wayAt } from "./timeline";
-import { STORY, goes } from "../../data/story";
+import { STORY } from "../../data/story";
+import { FLAME, VALLEY0, flight, type Eye } from "../flight";
 
 /** the engine wants to know what a place is made of. The valley paints itself, so these are only the numbers World reads */
 const VALLEY: Place = { size: [480, 300], camera: { kind: "eye", focal: 560, col: 240, row: 150, eye: 100, stand: 290 }, maps: ["", "", ""], robot: robot9, hour: hourAt(3), key: [0, 0, 1], air: [1, 1], lantern: false };
 export const WAY: WayId[] = ["continue", "worktree", "parallel", "loop", "standby"];
 const FOCAL = 560, PITCH = 36, W = LAND.ways, ease = (t: number) => { const x = clamp(t, 0, 1); return x * x * (3 - 2 * x); }, smooth = (a: number, b: number, v: number) => ease((v - a) / (b - a));
-const NONE = new Float32Array(32);
+/** his hops, in metres from where he sat */ const GONE: V3[] = [[0, 0, 0], [-.4, 1.6, 0], [.2, 3.3, 0], [.9, 5.0, -2.6], [1.3, 6.4, -6.5], [1.6, 7.6, -13]];
+const NONE = new Float32Array(32), LONG = STORY["keep-going"].long;
+/** how far the flight to the next place has come, in windows */ const flown = (p: number) => p * LONG + VALLEY0;
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], lerp = (a: V3, b: V3, t: number): V3 => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)], cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = (a: V3): V3 => { const l = Math.hypot(...a); return [a[0] / l, a[1] / l, a[2] / l]; };
 
 /* ---------------------------------------------------------------- the lamps along the ways */
@@ -24,7 +27,7 @@ const LINES: Record<string, Line> = { continue: line(W.continue, 0), worktree: l
 const LAMPS: Lamp[] = Object.entries(LINES).flatMap(([n, l]) => { const total = l.len.at(-1)!, num = Math.round(total / (n === "main" ? 4.4 : 3.5)), out: Lamp[] = []; for (let i = n === "continue" || n === "gate" ? 0 : 1; i < num; i++) { const s = i / num, [x, y, z] = along(l, s); out.push({ way: l.way, s, p: [x, y, z + 1.05], k: l.way === 5 ? .40 : l.way > 5 ? .55 : 1 }); } return out; });
 /* where ways meet stands a larger one */
 for (const [x, y, z, way, s] of [[...W.main[0], 0, 1], [...W.main.at(-1)!, 1, 1], [...W.loop[0], 2, 1]] as number[][]) LAMPS.push({ way, s, p: [x, y, z + 1.5], k: 1.25, big: true });
-const REST = LAMPS.length; LAMPS.push({ way: 4, s: .5, p: [LAND.rock[0] + 1, LAND.rock[1] - 1.4, LAND.rock[2] + 1.7], k: 1.5, big: true });
+const REST = LAMPS.length; LAMPS.push({ way: 4, s: .5, p: FLAME, k: 1.5, big: true });
 /** what has to lie in the box of the figure when all is seen */
 const ALL: V3[] = [...Object.entries(LINES).filter(([n]) => n !== "gate").flatMap(([, l]) => l.pts.filter((_, i) => i % 4 === 0)), [LAND.rock[0] + 5, LAND.rock[1], LAND.rock[2] + 4], [5, 30, LAND.top - 5], [LAND.rock[0], LAND.rock[1] - 6, 4]];
 const EACH: V3[][] = [LINES.continue.pts, [...LINES.worktree.pts, ...LINES.main.pts], [...LINES.p1.pts, ...LINES.p4.pts, [5, 30, LAND.top]], LINES.loop.pts, [[LAND.rock[0], LAND.rock[1], LAND.rock[2] + 9], [LAND.rock[0] - 26, LAND.rock[1], 8], [LAND.rock[0] + 20, LAND.rock[1], 2]]];
@@ -40,12 +43,11 @@ export class ValleyWorld extends World {
   private hand_: { x: number; y: number } | null = null; private handPower = 0; private handAt: V3 = [0, 0, 20]; private sway = 0;
   /** half a step of the clock: the clouds and the water move with it */ private wind = 0;
   private T = TIMES;
-  /** `next`: where the light of the next place stands in the window, in css pixels. At the end the eye flies down to the lamp on the lone rock, until that lies there */
-  constructor(canvas: HTMLCanvasElement, still: boolean, p: number, private next: () => { x: number; y: number } | null = () => null) { super(canvas, VALLEY, still); this.aim = this.p = still ? 1 : p; this.settle(1); }
+  constructor(canvas: HTMLCanvasElement, still: boolean, p: number) { super(canvas, VALLEY, still); this.aim = this.p = still ? 1 : p; this.settle(1); }
 
   // ---------------------------------------------------------------- what the page says
   /** the scroll: 0 to 1 */
-  go(p: number) { if (this.still) return; if (this.asked >= 0 && Math.abs(p - this.askAt) > .004) this.asked = -1; this.aim = clamp(p, 0, 1); if (!this.ready) { this.p = this.aim; this.settle(1); } this.wake(); }
+  go(p: number) { if (this.still) return; if (p < 1 || !flight.to) flight.go(p * LONG + VALLEY0); if (this.asked >= 0 && Math.abs(p - this.askAt) > .004) this.asked = -1; this.aim = clamp(p, 0, 1); if (!this.ready) { this.p = this.aim; this.settle(1); } this.wake(); }
   /** the visitor picks a way: the light runs along it once more */
   pick(way: number) { this.asked = way; this.askT = 0; this.askAt = this.aim; if (this.still) { this.weight = this.weight.map((_, i) => (i === way ? 1 : 0)); } this.redraw(); }
   /** the way that lies nearest to a point of the section, in css pixels */
@@ -68,22 +70,25 @@ export class ValleyWorld extends World {
   private near_(name: string, pts: V3[], yaw: number, max: number, min = 0) { const k = `${name}${yaw.toFixed(3)}`, q = this.cache.get(k); if (q) return q; const v = this.fit(pts, yaw, (PITCH * Math.PI) / 180, max, min); this.cache.set(k, v); return v; }
   /** the camera at this moment. Out of the light, up, slowly round the mountain, and at the end a little further away.
       Where the window is narrow it walks along with the light, and only at the end stands back to see everything */
-  private view_(): View {
-    const p = this.p, up = ease(p / this.T.up), swing = (mix(-9, 8, smooth(this.T.up * .6, this.T.end + .06, p)) * Math.PI) / 180, all = this.fit(ALL, swing, (PITCH * Math.PI) / 180, 2.6), wide = clamp((this.zone.w - 215) / 120, 0, 1); let at = all.at, dist = all.dist;
+  private view_(): View { return !this.still && flown(this.p) > 0 ? this.down(this.over_(-VALLEY0 / LONG)) : this.over_(this.p); }
+  private over_(p: number): View {
+    const up = ease(p / this.T.up), swing = (mix(-9, 8, smooth(this.T.up * .6, this.T.end + .06, p)) * Math.PI) / 180, all = this.fit(ALL, swing, (PITCH * Math.PI) / 180, 2.6), wide = clamp((this.zone.w - 215) / 120, 0, 1); let at = all.at, dist = all.dist;
     const show = smooth(this.T.up * .8, this.T.up + .03, p) * (1 - smooth(this.T.all - .03, this.T.all + .055, p)); if (show > 0) { /* between the ways it glides from one to the next */
       let t = 0; for (let k = 1; k < 5; k++) { const gap = this.T.ways[k] - this.T.ways[k - 1]; t += ease((p - this.T.ways[k]) / (gap * .42) + .62); } const k = Math.min(3, Math.floor(t)), f = t - k, a = this.near_(`w${k}`, EACH[k], 0, 1.75), b = this.near_(`w${k + 1}`, EACH[k + 1], 0, k === 3 ? 2.9 : 1.75), n = { at: lerp(a.at, b.at, f), dist: mix(a.dist, b.dist, f) }, much = show * mix(1, .07, wide); at = lerp(at, n.at, much); dist = mix(dist, Math.max(n.dist, all.dist * .33), much * (wide > .9 ? .25 : 1)); }
     dist *= 1 + .07 * smooth(this.T.all, this.T.end, p) - .05 * wide * (1 - smooth(this.T.all - .1, this.T.end, p)) * up; const pitch = ((PITCH + 1.5 * smooth(this.T.all, this.T.end, p)) * Math.PI) / 180, back: V3 = [-Math.sin(swing + this.sway) * Math.cos(pitch), -Math.cos(swing + this.sway) * Math.cos(pitch), Math.sin(pitch)];
     const high: V3 = [at[0] + back[0] * dist, at[1] + back[1] * dist, at[2] + back[2] * dist], low: V3 = [-66, -118, 17], from: V3 = [2, 24, 30];
-    const fly = this.still ? 0 : ease(goes("keep-going", p * STORY["keep-going"].long) / .56); if (fly > 0) return this.down(look(high, at, FOCAL, this.zone.x + this.zone.w / 2, this.zone.y + this.zone.h / 2, dist), at, fly);
     if (up >= 1) return look(high, at, FOCAL, this.zone.x + this.zone.w / 2, this.zone.y + this.zone.h / 2, dist);
     /* the climb: first the eye goes up, then back, and it never loses the mountain */
     const e: V3 = [mix(low[0], high[0], up), mix(low[1], high[1], up ** 1.25), mix(low[2], high[2], up ** .9)], a = lerp(from, at, ease(p / this.T.up * 1.05)); return look(e, a, FOCAL, mix(this.grid.w / 2, this.zone.x + this.zone.w / 2, up), mix(this.grid.h * .52, this.zone.y + this.zone.h / 2, up), mix(150, dist, up));
   }
 
-  /** from the view over everything down to the lamp that waits. Its place in the window goes in a straight line to where the next light stands */
-  private down(v: View, at: V3, t: number): View {
-    const L = LAMPS[REST].p, O = sub(v.eye, L), far = Math.hypot(...O), a = (24 * Math.PI) / 180 /* so steep that no horizon comes into the window */, to: V3 = [-.10, -Math.cos(a), Math.sin(a)], way = unit(lerp(unit(O), to, t)), len = Math.exp(mix(Math.log(far), Math.log(82), t)), eye: V3 = [L[0] + way[0] * len, L[1] + way[1] * len, L[2] + way[2] * len];
-    const from = project(v, L), n = this.next(), x = n ? n.x / this.scale : this.grid.w * .18, y = n ? n.y / this.scale : this.grid.h * .62, w = look(eye, lerp(at, L, t), FOCAL, 0, 0, mix(v.dist, 130, t)), q = project(w, L); return { ...w, col: mix(from.x, x, t) - q.x, row: mix(from.y, y, t) - q.y };
+  /** the last view from up here, as the flight wants it */
+  private eyeOf(v: View): Eye { const S = this.scale; return { e: sub(v.eye, FLAME), yaw: Math.atan2(v.fwd[0], v.fwd[1]), pitch: -Math.asin(v.fwd[2]), focal: v.focal * S, x: v.col * S, y: v.row * S }; }
+  private leaving = (): Eye => this.eyeOf(this.over_(-VALLEY0 / LONG));
+  /** down to the lamp that waits on the lone rock: see src/places/flight.ts */
+  private down(from: View): View {
+    const f = flight.eye(this.eyeOf(from), null), S = this.scale, s = Math.sin(f.yaw), c = Math.cos(f.yaw), P = Math.sin(f.pitch), C = Math.cos(f.pitch), near = Math.hypot(...f.e);
+    return { eye: [FLAME[0] + f.e[0], FLAME[1] + f.e[1], FLAME[2] + f.e[2]], right: [c, -s, 0], up: [s * P, c * P, C], fwd: [s * C, c * C, -P], focal: f.focal / S, col: f.x / S, row: f.y / S, dist: Math.max(130, Math.min(from.dist, near * 1.4 + 60)) };
   }
 
   // ---------------------------------------------------------------- time
@@ -92,7 +97,7 @@ export class ValleyWorld extends World {
   private settle(q: number) { const on = wayAt(this.p); for (let k = 0; k < 5; k++) { const w = this.asked >= 0 ? (this.asked === k ? 1 : 0) : on === k ? 1 : 0; this.weight[k] = Math.abs(w - this.weight[k]) < .01 ? w : mix(this.weight[k], w, q); } }
   protected step(dt: number, ticked: boolean) {
     if (this.still) return false; let busy = false; if (ticked) { this.wind++; this.moved ||= false; }
-    const d = this.aim - this.p; if (d) { this.p = Math.abs(d) < .0004 ? this.aim : this.p + d * (1 - Math.exp(-dt / .12)); this.moved = true; busy = true; }
+    flight.step(this.clock); const at = clamp((flight.w - VALLEY0) / LONG, 0, 1); if (at !== this.p) { this.p = at; this.moved = true; busy = true; }
     const was = this.weight.join(); this.settle(1 - Math.exp(-dt * 6)); if (this.weight.join() !== was) busy = true;
     if (this.asked >= 0) { this.askT += dt; if (this.askT < 2.4) busy = true; const k = this.asked; if (this.run(k) < 1) this.extra[k] = Math.min(1, this.extra[k] + dt / 1.25); }
     for (let k = 0; k < 5; k++) if (this.asked !== k && this.extra[k] > 0) { this.extra[k] = Math.max(0, this.extra[k] - dt / .5); busy = true; }
@@ -109,7 +114,7 @@ export class ValleyWorld extends World {
     const runs = [0, 1, 2, 3, 4].map((k) => Math.max(this.run(k), this.extra[k])), t = this.wind / 12, start = 1, done = smooth(this.T.all, this.T.end, this.p), near = FOCAL / (this.seenView?.dist ?? 300), glow = clamp(2.1 * near + .8, 2, 5.5);
     const pulse = (k: number, s: number, i: number) => { let q = 0; if (!this.still) { if (k === 3 && runs[3] >= 1) { const d = ((s - t * .115) % 1 + 1) % 1; q += .9 * Math.exp(-(((d > .5 ? d - 1 : d) / .05) ** 2)); } else if (runs[k] >= 1) { const d = s - ((t * .13 + k * .37) % 1.8); q += .55 * Math.exp(-((d / .06) ** 2)); } if (this.asked === k && this.askT < 2.2) { const d = s - this.askT / 1.25; q += 1.3 * Math.exp(-((d / .07) ** 2)); } q += .07 * Math.sin(this.wind * .9 + i * 2.3); } return q; };
     LAMPS.forEach((l, i) => {
-      let w: number; if (i === REST) { const r = runs[4], breath = this.still ? 1 : .72 + .28 * Math.sin(t * 1.55); w = r <= 0 ? .16 * start : (.35 + .95 * ease(r)) * mix(breath, 1, done * .5) * (1 + .35 * P[4]); add(l.p, w, 24, 0, glow * 2.4 + 4 * r * near / 1.7, .45 + .30 * r); return; }
+      let w: number; if (i === REST) { const r = runs[4], breath = this.still ? 1 : .72 + .28 * Math.sin(t * 1.55); w = r <= 0 ? .16 * start : (.35 + .95 * ease(r)) * mix(breath, 1, done * .5) * (1 + .35 * P[4]) * (1 - .8 * flight.shut * smooth(0, .5, flown(this.p))); add(l.p, w, 24, 0, glow * 2.4 + 4 * r * near / 1.7, .45 + .30 * r); return; }
       const k = l.way, r = k < 5 ? runs[k] : k === 5 ? clamp(runs[1] * 3, 0, 1) : k === 6 ? start * (1 - smooth(this.T.up - .07, this.T.up, this.p)) : clamp(runs[4] * 2, 0, 1) * .6, on = clamp((r * 1.08 - l.s) * 14, 0, 1); if (on <= 0) return; const f = k < 5 ? mix(mix(.74, .95, done), 1.12, P[k]) * (any > .5 && P[k] < .5 ? .86 : 1) : 1;
       w = on * l.k * f * (1 + (k < 5 ? pulse(k, l.s, i) : 0)); add(l.p, w * (l.big ? .85 : .52), l.big ? 12 : 8.5, 0, glow * (l.big ? 1.5 : 1), l.big ? .62 : .36);
     });
@@ -124,9 +129,11 @@ export class ValleyWorld extends World {
   private moon(v: View): V3 { const l = LAND.lake, a = unit(sub([l.x + 2, l.y + 1.5, l.z], v.eye)); return [a[0], a[1], -a[2]]; }
   draw() {
     const v = this.view_(), a = this.seenView; if (!a || a.eye.some((e, i) => e !== v.eye[i]) || a.col !== v.col || a.row !== v.row || a.fwd[0] !== v.fwd[0]) this.moved = true; this.seenView = v; this.light(); const p = this.p;
-    const s: Scene = { view: v, moved: this.moved, tick: this.wind, hour: dimmed(hourAt(3 + .42 * smooth(this.T.ways[3], this.T.end + .06, p)), 1 - .55 * ease(goes("keep-going", p * STORY["keep-going"].long) / .6)), lamps: this.lampData, lampCount: this.lampCount, dawn: smooth(this.T.ways[3], this.T.end + .06, p), keep: this.words_() > .02 ? this.boxes : NONE, calm: this.words_(), moon: this.moon(v) };
+    const s: Scene = { view: v, moved: this.moved, tick: this.wind, hour: dimmed(hourAt(3 + .42 * smooth(this.T.ways[3], this.T.end + .06, p)), 1 - .55 * ease(flown(p) / .6)), lamps: this.lampData, lampCount: this.lampCount, dawn: smooth(this.T.ways[3], this.T.end + .06, p), keep: this.words_() > .02 ? this.boxes : NONE, calm: this.words_(), moon: this.moon(v), him: this.gone(flown(p)) };
     this.art_.draw(this.grid.w, this.grid.h, s); this.moved = false; const h = this.head(); if (h) { const q = project(v, h), k = `${Math.round(q.x)},${Math.round(q.y)}`; if (k !== this.told_) { this.told_ = k; this.onLight?.(q.x * this.scale, q.y * this.scale); } }
   }
+  /** he has kept the light while it waited. When somebody comes for it he gets up, hops past it and down the far side of the rock, and leaves it to you */
+  private gone(w: number): V3 { const t = clamp((w - .02) / .30, 0, 1) * (GONE.length - 1), i = Math.min(GONE.length - 2, Math.floor(t)), f = t - i, q = lerp(GONE[i], GONE[i + 1], f); return [q[0], q[1], q[2] + 1.3 * 4 * f * (1 - f)]; }
   /** how quiet it is behind the words: only while they stand there */
   private words_() { return this.still ? 1 : smooth(this.T.words, this.T.read, this.p) * (1 - smooth(this.T.gone[0], this.T.gone[1], this.p)); }
   private told_ = "";
@@ -135,9 +142,10 @@ export class ValleyWorld extends World {
 
   // ---------------------------------------------------------------- life
   async start() {
-    this.marks.start = performance.now(); const gl = this.canvas.getContext("webgl2", { antialias: false, alpha: false, depth: false, powerPreference: "low-power" }); if (!gl) throw new Error("no webgl2"); this.gl = gl; const P = (this.art_ = new Painter(gl)), sh = P.compile(), mesh = await land(LAMPS.map((l) => [l.p[0], l.p[1], l.p[2] - (l.big ? 1.5 : 1.05)])); this.marks.decoded = performance.now();
-    while (!sh.done()) await new Promise((r) => setTimeout(r, 16)); await this.whenCalm(); if (gl.isContextLost()) throw new Error("context lost"); sh.take(); this.marks.linked = performance.now(); P.upload(mesh); this.marks.ready = performance.now(); this.ready = true; this.born = performance.now(); this.moved = true; this.wake();
+    this.marks.start = performance.now(); const gl = this.canvas.getContext("webgl2", { antialias: false, alpha: false, depth: false, powerPreference: "low-power" }); if (!gl) throw new Error("no webgl2"); this.gl = gl; const P = (this.art_ = new Painter(gl)), sh = P.compile(), mesh = await land(LAMPS.slice(0, REST).map((l) => [l.p[0], l.p[1], l.p[2] - (l.big ? 1.5 : 1.05)])); this.marks.decoded = performance.now();
+    while (!sh.done()) await new Promise((r) => setTimeout(r, 16)); await this.whenCalm(); if (gl.isContextLost()) throw new Error("context lost"); sh.take(); this.marks.linked = performance.now(); P.upload(mesh); this.marks.ready = performance.now(); this.ready = true; this.born = performance.now(); this.moved = true; flight.from = this.leaving; this.wake();
   }
+  end() { if (flight.from === this.leaving) flight.from = null; super.end(); }
   /** the still picture: n 0 wide, 1 for narrow windows. Quiet where the words will be. x and y are not used */
   portrait(n: number, _x: number, _y: number, w: number, h: number) {
     (this as { still: boolean }).still = true; this.p = this.aim = 1; this.asked = -1; this.weight = [0, 0, 0, 0, 0]; const W = n ? 380 : w, H = n ? 540 : h, [cx, cy] = [W / 2, MID[n]]; this.scale = 1; this.grid = { w: W, h: H }; this.canvas.width = W; this.canvas.height = H; this.boxes.fill(0);

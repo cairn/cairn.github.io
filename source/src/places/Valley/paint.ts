@@ -40,9 +40,10 @@ const LANDF = `${HEAD}
 in vec3 P; in float A; flat in vec3 N; flat in vec4 K; flat in float G; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;
 void main(){ int m=int(K.a*255.+.5); if(uMirror>.5&&(P.z<LAKE+.05||m==5)) discard; vec3 c=K.rgb;
   // the grain of the stone, as coarse as in the other places: about seven pixels, whatever the distance
-  if(m==0||m==6||m==2){ float g=v3(P/G)*.62+v3(P/G*2.1+7.)*.38; c*=g<.38?.80:g>.64?1.14:1.; if(m==0){ float s=v3(vec3(P.xy*.05,P.z*.55)+v3(P*.12)); c*=s<.36?.84:1.; } } else if(m==1){ float g=v3(P/G*.7); c*=g<.36?.90:1.; }
+  vec3 q=P-vec3(${FLAME.map((v) => v.toFixed(2)).join()}); float lone=smoothstep(13.,9.,length(q.xy))*step(-20.,q.z); // the lone rock is seen from close by: its grain runs down the ribs
+  if(m==0||m==6||m==2){ vec3 e=P/G*vec3(1.,1.,mix(1.,.30,lone*step(abs(normalize(N).z),.75))); float g=v3(e)*.62+v3(e*2.1+7.)*.38; c*=mix(1.,g<.38?.80:g>.64?1.14:1.,1.-.40*lone); if(m==0){ float s=v3(vec3(P.xy*.05,P.z*.55)+v3(P*.12)); c*=s<.36?.84:1.; } } else if(m==1){ float g=v3(P/G*.7); c*=g<.36?.90:1.; }
   // where the lantern waits the rock is worn to the same brown earth that the fire's own ground has: the one goes over into the other
-  vec3 q=P-vec3(${FLAME.map((v) => v.toFixed(2)).join()}); c*=mix(vec3(1.),vec3(.90,.84,.70),smoothstep(-3.4,-1.2,q.z)*smoothstep(7.,3.2,length(q.xy))*step(float(m),2.5));
+  c*=mix(vec3(1.),vec3(.90,.84,.70),smoothstep(-3.4,-1.2,q.z)*smoothstep(7.,3.2,length(q.xy))*step(float(m),2.5));
   o0=vec4(c,K.a); o1=vec4(normalize(N)*.5+.5,A); }`;
 /* ---------------------------------------------------------------- 3 */
 const LAMPV = `${HEAD}
@@ -62,10 +63,10 @@ float heads(vec2 u,float n,float s){ u*=n; vec2 c=floor(u); float m=0.; for(int 
 float sea(vec2 u){ float a=heads(u,9.,1.); vec2 w=u+.006*vec2(sin(u.y*44.),cos(u.x*50.)); return a*.56+heads(w,22.,40.)*.29+heads(w,49.,90.)*.15; }
 void main(){ vec2 u=gl_FragCoord.xy/uRes; float e=1./340., h=sea(u), x=sea(u+vec2(e,0.))-h, y=sea(u+vec2(0.,e))-h; float f=heads(u,22.,40.)*.62+heads(u,49.,90.)*.38; o=vec4(h,clamp(x*4.+.5,0.,1.),clamp(y*4.+.5,0.,1.),f); }`;
 const CLOUDF = `${HEAD}
-uniform sampler2D tW; layout(location=0) out vec4 o0; const float TOP=6.5, LOWEST=-10.;
+uniform sampler2D tW,tD; layout(location=0) out vec4 o0; const float TOP=6.5, LOWEST=-10.;
 float swell(vec2 p){ return vn(p*.0135+vec2(4.,9.))*.72+vn(p*.031)*.28; }
 float high(vec2 p,out vec4 q,float s){ q=texture(tW,(p+vec2(uCam.w*.035,uCam.w*.006))/${TILE}.); return q.r*11.5-10.5+s*8.; }
-void main(){ vec2 g=vec2(gl_FragCoord.x-.5,uRes.y-.5-gl_FragCoord.y); vec3 r=ray(g); if(r.z>-.012) discard; float a=max(3.,(TOP-uEye.z)/r.z), b=(LOWEST-uEye.z)/r.z; if(b<=a) discard; b=min(b,a+260.); vec4 q; float t=a, st=(b-a)/18., s0=0.; bool hit=false;
+void main(){ vec2 g=vec2(gl_FragCoord.x-.5,uRes.y-.5-gl_FragCoord.y); vec3 r=ray(g); if(r.z>-.012) discard; float a=max(3.,(TOP-uEye.z)/r.z), b=(LOWEST-uEye.z)/r.z; if(b<=a||far_(texelFetch(tD,ivec2(gl_FragCoord.xy),0).r)+.5<a) discard; /* the land is in front of all cloud here */ b=min(b,a+260.); vec4 q; float t=a, st=(b-a)/18., s0=0.; bool hit=false;
   for(int i=0;i<19;i++){ vec3 P=uEye+r*t; s0=swell(P.xy); if(P.z<high(P.xy,q,s0)){ hit=true; break; } t+=st; } if(!hit) discard;
   float lo=t-st, hi=t; for(int i=0;i<5;i++){ float m=(lo+hi)*.5; vec3 P=uEye+r*m; if(P.z<high(P.xy,q,swell(P.xy))) hi=m; else lo=m; } t=hi; vec3 P=uEye+r*t; float h=high(P.xy,q,swell(P.xy));
   vec3 n=normalize(vec3(-(q.g-.5)*.25*11.5*${(TILE / 340).toFixed(2)},-(q.b-.5)*.25*11.5,.62)); o0=vec4(n*.5+.5,clamp(q.a*.75+.25*clamp((h+6.)/11.,0.,1.),0.,1.)); gl_FragDepth=((FAR+NEAR)/(FAR-NEAR)-2.*FAR*NEAR/((FAR-NEAR)*t))*.5+.5; }`;
@@ -134,7 +135,7 @@ void main(){ vec2 g=vec2(gl_FragCoord.x-.5,uRes.y-.5-gl_FragCoord.y)-C; float a=
 
 type Prog = { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> };
 type Set_ = { land: WebGLFramebuffer; lamp: WebGLFramebuffer; A: WebGLTexture; N: WebGLTexture; D: WebGLTexture; L: WebGLTexture };
-export type View = { eye: V3; right: V3; up: V3; fwd: V3; focal: number; col: number; row: number; dist: number };
+export type View = { eye: V3; right: V3; up: V3; fwd: V3; focal: number; col: number; row: number; dist: number; /** so many rows from above are hidden by the next place */ hid?: number };
 export type Scene = { view: View; moved: boolean; tick: number; hour: Hour; lamps: Float32Array; lampCount: number; /** 0 to 1: the first light in the east */ dawn: number; keep: Float32Array; /** 0 to 1: how quiet it already is behind the words */ calm: number; moon: V3; /** how far the one beside the light has gone */ him: V3 };
 /** where the light of the blue hour comes from: from the left, from behind, high */
 export const KEY: V3 = (() => { const v: V3 = [-.60, .10, .66], l = Math.hypot(...v); return v.map((q) => q / l) as V3; })();
@@ -182,15 +183,15 @@ export class Painter {
     /* the lake lies in a small part of the window: only there the world is drawn twice */
     const pool = this.lake(s.view), sets: [Set_, boolean][] = pool ? [[this.mirror, true], [this.real, false]] : [[this.real, false]];
     for (const [q, mirror] of sets) {
-      if (mirror) { gl.enable(gl.SCISSOR_TEST); gl.scissor(...pool!); }
+      const hid = Math.min(h, s.view.hid ?? 0); if (mirror) { gl.enable(gl.SCISSOR_TEST); gl.scissor(...pool!); } else if (hid) { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h - hid); }
       if (fresh) { gl.bindFramebuffer(gl.FRAMEBUFFER, q.land); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(clear); gl.uniform4f(this.use("land", s, mirror).uHim ?? null, ...s.him, this.him); gl.bindVertexArray(this.vLand); gl.drawArrays(gl.TRIANGLES, 0, this.count); }
       gl.disable(gl.DEPTH_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, q.lamp); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); this.bind(this.use("lamp", s, mirror), { tN: q.N, tD: q.D }); gl.bindVertexArray(this.vLamp); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, s.lampCount); gl.disable(gl.BLEND);
-      if (!mirror) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.cloud.f); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.ALWAYS); gl.clear(clear); this.bind(this.use("cloud", s, false), { tW: this.W }); gl.bindVertexArray(this.empty); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthFunc(gl.LEQUAL); gl.disable(gl.DEPTH_TEST); }
+      if (!mirror) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.cloud.f); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.ALWAYS); gl.clear(clear); this.bind(this.use("cloud", s, false), { tW: this.W, tD: q.D }); gl.bindVertexArray(this.empty); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthFunc(gl.LEQUAL); gl.disable(gl.DEPTH_TEST); }
       gl.bindFramebuffer(gl.FRAMEBUFFER, mirror ? this.pool.f : null); const u = this.use("last", s, mirror), o = s.hour;
       this.bind(u, { tA: q.A, tN: q.N, tD: q.D, tL: q.L, tC: this.cloud.C, tE: mirror ? q.D : this.cloud.E, tS: this.S, tM: mirror ? this.cloud.C : this.pool.M });
       gl.uniformMatrix3fv(u.uSun, false, this.sun); gl.uniform3fv(u.uHour, [...o.sky, o.up, o.low, o.key, o.air, o.halo, o.snow, o.deep, o.far, ...o.cloud].flat()); gl.uniform2f(u.uNight, o.stars, o.river); gl.uniform3fv(u.uKey, KEY); gl.uniform3fv(u.uMoon, s.moon); { const l = LAND.lake, q = project(s.view, [l.x + 2, l.y + 2.5, l.z]); gl.uniform3f(u.uCres ?? null, Math.round(q.x), Math.round(q.y), clampR((s.view.focal / q.D) * 2.35)); } gl.uniform1f(u.uEast, s.dawn); gl.uniform4f(u.uAir, s.view.dist * 1.02, s.view.dist * 1.15, Math.min(1.6, s.view.focal / s.view.dist / 1.4), s.calm); gl.uniform4fv(u.uKeep, s.keep);
       gl.bindVertexArray(this.empty); gl.drawArrays(gl.TRIANGLES, 0, 3); this.bind(this.use("star", s, mirror), { tD: q.D, tE: mirror ? q.D : this.cloud.E }); gl.uniform4fv(this.pr.star.u.uKeep, s.keep); gl.bindVertexArray(this.vLamp); gl.drawArraysInstanced(gl.POINTS, 0, 1, s.lampCount);
-      if (mirror) gl.disable(gl.SCISSOR_TEST);
+      gl.disable(gl.SCISSOR_TEST);
     }
   }
   /** the box of the lake in the window, as gl.scissor wants it */

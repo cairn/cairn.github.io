@@ -18,6 +18,8 @@ export const FIRE: Place = {
 const LONG = STORY.fire.long, LATE = .16, OWN = LONG - LATE, RAD = Math.PI / 180;
 /** the good moment at which the page rests when it tells no story */
 export const REST = STORY.fire.rest / STORY.fire.long;
+/** down to this row the sky is the fire's own. At first that is the horizon, and at the end of the flight all of it */
+const edge = (w: number) => mix(268, 460, ease(part(w, .80, STORY.fire.over - .02)));
 /** the flame inside the lantern, and the lantern from foot to cap */
 const HEART: RGB = [0, 0, 1.86], TALL = 4.7;
 const shade = (h: Hour, k: number): Hour => ({ ...dim(h, k), stars: h.stars + (1 - k) * .9, halo: h.halo.map((v) => v * k) as RGB });
@@ -66,6 +68,7 @@ export class FireWorld extends Solid {
   }
   /** the first view of the lantern, for the flight that ends there */
   private landing = (): Eye => { const { D, up, turn } = this.round((LANDED - LATE) / OWN), yaw = turn + TURNED, S = this.scale, o = this.home ?? this.off; return { e: [-Math.sin(yaw) * D * METRE, -Math.cos(yaw) * D * METRE, up * METRE], yaw, pitch: PITCH * RAD, focal: F * S, x: (COL - o.x) * S, y: (ROW - o.y - Math.round(17 * ease(this.shut))) * S }; };
+  private hides = (v: Eye) => v.y - v.focal * Math.tan(v.pitch) + (edge(flight.w) - ROW + F * Math.tan(PITCH * RAD) - 2) * this.scale;
   /** everything that follows from the position and nothing else */
   private place() {
     const w = this.p * LONG, p = clamp((w - LATE) / OWN, 0, 1), c = ease(this.shut), { go, D, up, turn } = this.round(p); this.veil = this.still ? 1 : ease(part(comes("fire", w), .36, .94)); this.thru = false; this.shift = [0, 0]; if (!this.still) flight.shut = c;
@@ -95,15 +98,15 @@ export class FireWorld extends Solid {
   /** sparks leave through the slots of the hood while the lantern is open: something goes out into the world. Shut, nothing leaves it */
   private spark(burst: boolean) { if (this.sparks.length > 13) return; const a = this.rnd() * 6.28, inside = burst && this.shut > .5; if (inside) return; this.sparks.push({ x: Math.cos(a) * .9, y: Math.sin(a) * .9, z: 3.85 + (burst ? -.5 : 0), vx: .35 + this.rnd() * .55, vy: (this.rnd() - .5) * .4, vz: .8 + this.rnd() * 1.1, age: 0, life: 1.4 + this.rnd() * 1.8 }); }
 
-  async start() { await super.start(); flight.to = this.landing; }
-  end() { if (flight.to === this.landing) flight.to = null; super.end(); }
+  async start() { await super.start(); flight.to = this.landing; flight.hides = this.hides; }
+  end() { if (flight.to === this.landing) flight.to = flight.hides = null; super.end(); }
   protected rest() { return { x: this.off.x, y: this.off.y }; }
   protected look() { return ""; }
   protected uniforms() {
     const gl = this.gl, u = this.u, f = this.here([HEART[0], HEART[1], HEART[2] + .02]), q = this.spot(HEART), px = this.lens.focal / q[2], c = ease(this.shut), t = this.tick, beat = this.still ? 1 : 1 + .05 * Math.sin(t * 1.7) + .04 * Math.sin(t * .73 + 1) + .22 * Math.sin(Math.min(1, this.flare) * Math.PI);
     gl.uniform4f(u.uFlame, f[0], f[1], f[2], beat); gl.uniform4f(u.uAt, q[0], q[1], px, this.turn); gl.uniform4f(u.uShut, mix(1.5, -.70, c) , c, this.rise, this.flare); gl.uniform3fv(u.uMid, [...this.wasMid, ...this.mid]); gl.uniform3fv(u.uOld, [...this.old.edge, ...this.old.core, ...this.old.air]);
     const w = this.still ? 9 : this.p * LONG, words = ease(part(w, .56, .98)); gl.uniform4f(u.uCalm, this.off.x + this.words - 6, 44, mix(1, .22, words), this.off.y + (this.words > 9e3 ? this.zone.y + this.zone.h - 20 : 2000)); gl.uniform4f(u.uEast, COL + 78, 258, 132, mix(.10, .85, part((this.p * LONG - LATE) / OWN, .1, 1)) * (1 - .5 * c));
-    const [x, y] = this.shift; gl.uniform2f(u.uShift, x, y); gl.uniform3f(u.uFarOff, this.off.x - x, this.off.y - y - (FIRE.far!.y ?? 0), 0); gl.uniform4f(u.uThru, this.thru ? 1 : 0, mix(268, 460, ease(part(w, .80, STORY.fire.over - .02))), 26, words);
+    const [x, y] = this.shift; gl.uniform2f(u.uShift, x, y); gl.uniform3f(u.uFarOff, this.off.x - x, this.off.y - y - (FIRE.far!.y ?? 0), 0); gl.uniform4f(u.uThru, this.thru ? 1 : 0, edge(w), 26, words);
     const s = new Float32Array(56); this.sparks.forEach((k, i) => { if (i > 13) return; const w = this.spot([k.x, k.y, k.z]); s.set([w[0], w[1], Math.min(1, (k.life - k.age) * 1.6) * Math.min(1, k.age * 6), 0], i * 4); }); gl.uniform4fv(u.uSpark, s);
     const land_ = this.meshes[1], g = new Float32Array(40), l = new Float32Array(24); land_.gems.slice(0, 10).forEach(([x, y, z, h, v], i) => g.set([...this.here([x, y, z]), v ? h : -h], i * 4)); land_.caps.slice(0, 6).forEach(([x, y, z, k], i) => l.set([...this.here([x, y - .3 * k, z]), k * .62], i * 4)); gl.uniform4fv(u.uJewel, g); gl.uniform4fv(u.uLight, l);
   }

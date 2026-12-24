@@ -87,8 +87,8 @@ export class ValleyWorld extends World {
   private leaving = (): Eye => this.eyeOf(this.over_(-VALLEY0 / LONG));
   /** down to the lamp that waits on the lone rock: see src/places/flight.ts */
   private down(from: View): View {
-    const f = flight.eye(this.eyeOf(from), null), S = this.scale, s = Math.sin(f.yaw), c = Math.cos(f.yaw), P = Math.sin(f.pitch), C = Math.cos(f.pitch), near = Math.hypot(...f.e);
-    return { eye: [FLAME[0] + f.e[0], FLAME[1] + f.e[1], FLAME[2] + f.e[2]], right: [c, -s, 0], up: [s * P, c * P, C], fwd: [s * C, c * C, -P], focal: f.focal / S, col: f.x / S, row: f.y / S, dist: Math.max(130, Math.min(from.dist, near * 1.4 + 60)) };
+    const f = flight.eye(this.eyeOf(from), null), hid = flight.hides?.(f) ?? 0, S = this.scale, s = Math.sin(f.yaw), c = Math.cos(f.yaw), P = Math.sin(f.pitch), C = Math.cos(f.pitch), near = Math.hypot(...f.e);
+    return { eye: [FLAME[0] + f.e[0], FLAME[1] + f.e[1], FLAME[2] + f.e[2]], right: [c, -s, 0], up: [s * P, c * P, C], fwd: [s * C, c * C, -P], focal: f.focal / S, col: f.x / S, row: f.y / S, dist: Math.max(130, Math.min(from.dist, near * 1.4 + 60)), hid: Math.max(0, Math.floor(hid / S)) };
   }
 
   // ---------------------------------------------------------------- time

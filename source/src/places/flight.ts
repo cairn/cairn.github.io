@@ -30,6 +30,7 @@ export function between(a: Eye, b: Eye, t: number): Eye {
 /** where the page stands and where the picture is on its way there, in windows of the fire. Both places ask, and in one frame both get the same answer: otherwise the lantern would tremble on its rock */
 class Flight {
   /** the last view over the valley, and the first one of the lantern. null while that place has no living picture */ from: (() => Eye) | null = null; to: (() => Eye) | null = null;
+  /** how far down the window the fire's own sky hides the valley, in css pixels, seen by this eye. The valley need not paint there */ hides: ((v: Eye) => number) | null = null;
   /** 0 to 1: the lantern is shut, and its light stays with it */ shut = 0;
   w = NaN; private aim = NaN; private last = 0;
   go(w: number) { this.aim = w; if (Number.isNaN(this.w)) this.w = w; }

@@ -1,7 +1,7 @@
 /* THE FLIGHT: from the view over the whole valley down to the lantern on the lone rock. The valley and the fire are two pictures, one behind the other, but for this way they have ONE eye.
    The valley paints rock, cloud and sky, the fire paints its lantern and the ground it stands on, on top of that rock and with the same camera, new for every picture. So nothing is faded into something else: the lantern is
    there from the first moment, two pixels high, and it only comes nearer. Where the eye is follows from the scroll and from nothing else, so the way back is the same way. */
-import { STORY, clamp, ease, ends } from "../data/story";
+import { clamp, ease, ends } from "../data/story";
 type V3 = [number, number, number];
 
 /** An eye, as both places understand it. `e`: where it stands, seen from the flame, in metres of the valley (right, away, up). Where it looks in radians, yaw to the right and pitch downwards.

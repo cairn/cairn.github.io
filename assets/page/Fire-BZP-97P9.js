@@ -1,4 +1,4 @@
-import{A as a,C,G as e,W as t,d as i,g as n,i as r,l,m,o,s,t as d,u}from"./index-BVShW_H_.js";import{i as p,n as c,o as h,r as g}from"./flight-CglCZNld.js";import{a as _,i as v,n as y,t as b}from"./solid-BACNq1Fx.js";var x=e(t(),1),S={top:`
+import{A as a,C,G as e,W as t,d as i,g as n,i as r,l,m,o,s,t as d,u}from"./index-B9gRlFsz.js";import{i as p,n as c,o as h,r as g}from"./flight-CrJ95ai7.js";import{a as _,i as v,n as y,t as b}from"./solid-Cp3DSZl9.js";var x=e(t(),1),S={top:`
 uniform vec4 uFlame;    // the flame: place as the engine counts, strength
 uniform vec4 uAt;       // the flame in the maps: column, row, pixels for one unit, turn of the world
 uniform vec4 uShut;     // steepest light that leaves above, 0 open to 1 shut, how far the new colour has climbed, flare

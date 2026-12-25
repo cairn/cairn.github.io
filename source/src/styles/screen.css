@@ -5,6 +5,7 @@
 @container (max-width: 400px) { .rows.wide { display: none; } .rows.slim { display: block; font-size: calc(100cqw / (var(--slim) * .5)); } }
 .t-ink { color: #f0ece8; } .t-dim { color: #b5b4b5; } .t-faint { color: #6b6a6b; } .t-rule { color: #525355; } .t-ok { color: #9dbb7e; } .t-bad { color: #e0654f; } .t-clay { color: #e69a80; font-weight: 500; } .t-mode { color: #8fa3d9; font-weight: 500; }
 .t-link { color: #8fa3d9; text-decoration: underline; text-underline-offset: .2em; } .t-you { background: #6f6061; color: #f0ece8; } .t-cut { background: #643834; color: #f0ece8; } .t-add { background: #4b5946; color: #f0ece8; } .t-chip { background: #e69a80; color: #181c23; font-weight: 500; }
+.t-strong { color: #f0ece8; font-weight: 500; } .t-word { color: #b48ead; } .t-num { color: #d08770; } .t-name { color: #8fa1b3; } .t-str { color: #a3be8c; }
 .cell { display: inline-block; width: .5em; height: 1.36em; vertical-align: top; font-style: normal; text-align: center; white-space: nowrap; }
 /* the lowest dots stand on the line of the letters */ .braille { display: inline-block; width: .5em; height: 1em; vertical-align: -.04em; fill: currentColor; }
 /* in this font the arrow and the three dots are two cells wide */ .dots { font-size: .5em; width: 1em; height: 2.72em; line-height: 3.2em; }

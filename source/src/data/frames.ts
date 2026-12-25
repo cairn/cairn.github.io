@@ -1,6 +1,6 @@
-/* Not written by hand: these rows were drawn by the terminal screen of Cairn 0.5.0, which was given the job of job.ts, and copied cell by cell.
-   The project, its bug and what the tests printed were real too. When the screen of Cairn changes, draw them again: do not edit them here. */
-export type Tone = "ink" | "dim" | "faint" | "rule" | "ok" | "bad" | "link" | "clay" | "mode" | "you" | "cut" | "add" | "chip";
+/* Written by record/draw.ts: do not edit. A run of Cairn (the development build of 22 December 2026, newer than 0.5.0), recorded on 25 December 2026 and copied cell by cell, from the first word to the last.
+   The project is small and was made for this, but its bug, the edits and what the tests printed are real. No provider was connected: Claude answered Cairn's requests over a local address. */
+export type Tone = "ink" | "strong" | "dim" | "faint" | "rule" | "ok" | "bad" | "clay" | "mode" | "link" | "you" | "cut" | "add" | "chip" | "word" | "num" | "name" | "str";
 export type Cells = [Tone, string][];
 
 /** how many cells a row has: in a wide panel, in a slim one */
@@ -10,104 +10,123 @@ export const COLS = { step: [64, 44], term: [100, 46] } as const;
 export const WIDE: Cells[][][] = [
   [
     [
-      [["you", " The CSV export drops orders that were placed in the same       "]],
-      [["you", "second. The dashboard shows them all. "], ["chip", "[Image #1 png 1280x420]"], ["you", "   "]],
+      [["you"," A $50 order still pays for shipping. It should be free from    "]],
+      [["you","$50 up. Write a failing test first, then fix it.                "]],
     ],
   ],
   [
     [
-      [["ink", "● 1. Page by time and id, so ties keep an order."]],
-    ],
-    [
-      [["ink", " 2. Add a test with two orders in the same second."]],
-    ],
-    [
-      [["ink", " 3. Run the export tests."]],
+      [["ok","●  "], ["dim","Searched 1 pattern, read 2 files"], ["faint"," (ctrl+o to expand)"]],
     ],
     [
       [],
-      [["ok", " ⣠⣦⡀"], ["dim", " Stacked for 21s · done 2:19 PM"]],
+      [["ink","● "], ["strong","Goal:"], ["ink"," a $50 order ships free. The check says total > 50, so "]],
+      [["ink"," exactly $50 falls through to $5."]],
     ],
     [
       [],
-      [["clay", "Plan approval required"], ["dim", " | "], ["clay", "/plan approve"], ["dim", " | "], ["clay", "reply to revise"], ["dim", " |"]],
-      [["clay", "/artifact"], ["dim", " | "], ["clay", "/plan cancel"]],
+      [["ink"," 1. test/shipping.test.ts: add a test for a $50 order. It "]],
+      [["ink","    fails today."]],
+    ],
+    [
+      [["ink"," 2. src/cart/shipping.ts: change total > 50 to total >= 50."]],
+    ],
+    [
+      [["ink"," 3. "], ["strong","Verify:"], ["ink"," run the shipping tests after each step, then all "]],
+      [["ink","    tests."]],
+    ],
+    [
+      [],
+      [["ink"," "], ["strong","Risk:"], ["ink"," low. Only an order of exactly $50 changes, and nothing "]],
+      [["ink"," else calls shipping."]],
+    ],
+    [
+      [],
+      [["ok"," ⣠⣦⡀"], ["dim"," Stacked for 5s · done 8:24 AM"]],
+    ],
+    [
+      [],
+      [["clay","Plan approval required"], ["dim"," | "], ["clay","/plan approve"], ["dim"," | "], ["clay","reply to revise"], ["dim"," | "]],
+      [["clay","/artifact"], ["dim"," | "], ["clay","/plan cancel"]],
     ],
   ],
   [
     [
-      [["you", " Approved implementation plan. Beginning execution...           "]],
+      [["you"," Approved implementation plan. Beginning execution...           "]],
     ],
     [
       [],
-      [["ok", "●  "], ["dim", "read_file | file_path="], ["link", "src/export/orders.ts"], ["dim", " → (33 lines read)"]],
+      [["ok","●  "], ["dim","read_file | file_path="], ["link","src/cart"], ["dim","… → src/cart/shipping.ts:3 (sh…"]],
     ],
     [
       [],
-      [["ink", "● Line 15 calls orders from the same second equal, so the next"]],
-      [["ink", " page skips them:"]],
+      [["ink","● Line 3 lets an order through only when it is over $50, so "]],
+      [["ink"," exactly $50 still pays:"]],
     ],
     [
       [],
-      [["faint", " ╭─ "], ["dim", "ts"], ["faint", " ─────────────────────────────────────────────────"], ["chip", " copy "], ["faint", "╮"]],
-      [["ink", " "], ["faint", "│ "], ["ink", "const byTime = (a: Order, b: Order) =>                     "], ["faint", "│"]],
-      [["ink", " "], ["faint", "│ "], ["ink", "  a.placedAt - b.placedAt;                                 "], ["faint", "│"]],
-      [["faint", " ╰────────────────────────────────────────────────────────────╯"]],
+      [["faint"," ╭─ "], ["dim","ts"], ["faint"," ─────────────────────────────────────────────────"], ["chip"," copy "], ["faint","╮"]],
+      [["ink"," "], ["faint","│ "], ["ink","if (total > 50) return 0;"], ["ink","                                  "], ["faint","│"]],
+      [["faint"," ╰────────────────────────────────────────────────────────────╯"]],
     ],
   ],
   [
     [
-      [["ok", "●  "], ["dim", "edit_file | file_path="], ["link", "src/expo"], ["dim", "… → Added 2 lines, removed 1 l…"]],
+      [["ink"," First, a test that shows it."]],
     ],
     [
-      [["faint", " ╭─ "], ["dim", "diff"], ["faint", " ─────────────────────────────────────────────────────╮"]],
-      [["ink", " "], ["faint", "│ "], ["cut", "15-   a.placedAt - b.placedAt;                             "], ["faint", "│"]],
-      [["ink", " "], ["faint", "│ "], ["add", "15+   a.placedAt - b.placedAt ||                           "], ["faint", "│"]],
-      [["ink", " "], ["faint", "│ "], ["add", "16+   a.id.localeCompare(b.id);                            "], ["faint", "│"]],
-      [["faint", " ╰────────────────────────────────────────────────────────────╯"]],
+      [["ok","●  "], ["dim","edit_file | file_path="], ["link","test/shipping.tes"], ["dim","… → Added 4 lines (1s)"]],
     ],
     [
-      [["ok", "●  "], ["dim", "edit_file | file_path="], ["link", "test/export.test.ts"], ["dim", " → Added 10 lines"]],
-    ],
-  ],
-  [
-    [
-      [["bad", "✗  "], ["dim", "shell | command=bun test exp… → Error: exit code 1 bun test …"]],
-    ],
-    [
-      [],
-      [["ink", "● One new test fails. The ids are text, and as text 10 sorts"]],
-      [["ink", " before 9."]],
-    ],
-    [
-      [["ok", "●  "], ["dim", "edit_file | file_path="], ["link", "src/expo"], ["dim", "… → Added 1 line, removed 1 li…"]],
-    ],
-    [
-      [["faint", " ╭─ "], ["dim", "diff"], ["faint", " ─────────────────────────────────────────────────────╮"]],
-      [["ink", " "], ["faint", "│ "], ["cut", "16-   a.id.localeCompare(b.id);                            "], ["faint", "│"]],
-      [["ink", " "], ["faint", "│ "], ["add", "16+   Number(a.id) - Number(b.id);                         "], ["faint", "│"]],
-      [["faint", " ╰────────────────────────────────────────────────────────────╯"]],
-    ],
-    [
-      [["ok", "●  "], ["dim", "shell | command=bun test exp… → bun test v1.5.0 (9749a871a)……"]],
+      [["faint"," ╭─ "], ["dim","diff"], ["faint"," ─────────────────────────────────────────────────────╮"]],
+      [["ink"," "], ["faint","│ "], ["dim"," 8  test(\"a large order ships free\", () => {               "], ["faint","│"]],
+      [["ink"," "], ["faint","│ "], ["dim"," 9    expect(shipping(80)).toBe(0);                        "], ["faint","│"]],
+      [["ink"," "], ["faint","│ "], ["dim","10  });                                                    "], ["faint","│"]],
+      [["ink"," "], ["faint","│ "], ["add","11+                                                        "], ["faint","│"]],
+      [["ink"," "], ["faint","│ "], ["add","12+ test(\"a $50 order ships free\", () => {                 "], ["faint","│"]],
+      [["ink"," "], ["faint","│ "], ["add","13+   expect(shipping(50)).toBe(0);                        "], ["faint","│"]],
+      [["ink"," "], ["faint","│ "], ["add","14+ });                                                    "], ["faint","│"]],
+      [["faint"," ╰────────────────────────────────────────────────────────────╯"]],
     ],
   ],
   [
     [
-      [["ink", "● The export pages by time and id now, so orders placed in the"]],
-      [["ink", " same second stay in. Two files changed, two tests added, 7"]],
-      [["ink", " pass."]],
+      [["bad","✗  "], ["dim","shell(bash) | command=bun tes… → Error: exit code 1 bun… (1s)"]],
     ],
     [
       [],
-      [["ok", " ⣠⣦⡀"], ["dim", " Settled for 4m 12s · done 2:24 PM"]],
+      [["ink","● The new test fails as it should: it expects 0 and gets 5. Now"]],
+      [["ink"," the fix."]],
+    ],
+    [
+      [["ok","●  "], ["dim","edit_file | file_path="], ["link","src/ca"], ["dim","… → Added 1 line, removed 1… (1s)"]],
+    ],
+    [
+      [["faint"," ╭─ "], ["dim","diff"], ["faint"," ─────────────────────────────────────────────────────╮"]],
+      [["ink"," "], ["faint","│ "], ["cut","3-   if (total > 50) return 0;                             "], ["faint","│"]],
+      [["ink"," "], ["faint","│ "], ["add","3+   if (total >= 50) return 0;                            "], ["faint","│"]],
+      [["faint"," ╰────────────────────────────────────────────────────────────╯"]],
+    ],
+    [
+      [["ok","●  "], ["dim","Ran 2 shell commands"], ["faint"," (ctrl+o to expand)"]],
+    ],
+  ],
+  [
+    [
+      [["ink","● A $50 order ships free now. One character was missing in "]],
+      [["ink"," src/cart/shipping.ts: > is now >=. The new test failed before"]],
+      [["ink"," the fix, and all 6 tests pass after it."]],
     ],
     [
       [],
-      [["rule", "────────────────────────────────────────────────────────────────"]],
-      [["ink", "> "], ["faint", "Add a test for an empty export"]],
-      [["rule", "────────────────────────────────────────────────────────────────"]],
-      [["ink", "  "], ["mode", "∞ auto mode on"], ["faint", " (shift+tab to cycle)"]],
+      [["ok"," ⣠⣦⡀"], ["dim"," Settled for 8s · done 8:24 AM"]],
+    ],
+    [
+      [],
+      [["rule","────────────────────────────────────────────────────────────────"]],
+      [["ink","> "]],
+      [["rule","────────────────────────────────────────────────────────────────"]],
+      [["faint","  "], ["mode","∞ auto mode on"], ["faint"," (shift+tab to cycle) · llama/claude"]],
     ],
   ],
 ];
@@ -115,154 +134,176 @@ export const WIDE: Cells[][][] = [
 export const SLIM: Cells[][][] = [
   [
     [
-      [["you", " The CSV export drops orders that were      "]],
-      [["you", "placed in the same second. The dashboard    "]],
-      [["you", "shows them all. "], ["chip", "[Image #1 png 1280x420]"], ["you", "     "]],
+      [["you"," A $50 order still pays for shipping. It    "]],
+      [["you","should be free from $50 up. Write a failing "]],
+      [["you","test first, then fix it.                    "]],
     ],
   ],
   [
     [
-      [["ink", "● 1. Page by time and id, so ties keep an"]],
-      [["ink", "    order."]],
-    ],
-    [
-      [["ink", " 2. Add a test with two orders in the same"]],
-      [["ink", "    second."]],
-    ],
-    [
-      [["ink", " 3. Run the export tests."]],
+      [["ok","●  "], ["dim","Searched 1 pattern, read 2 files"]],
     ],
     [
       [],
-      [["ok", " ⣠⣦⡀"], ["dim", " Stacked for 21s · done 2:19 PM"]],
+      [["ink","● "], ["strong","Goal:"], ["ink"," a $50 order ships free. The check "]],
+      [["ink"," says total > 50, so exactly $50 falls "]],
+      [["ink"," through to $5."]],
     ],
     [
       [],
-      [["clay", "Plan approval required"], ["dim", " | "], ["clay", "/plan approve"], ["dim", " |"]],
-      [["clay", "reply to revise"], ["dim", " | "], ["clay", "/artifact"], ["dim", " | "], ["clay", "/plan cancel"]],
+      [["ink"," 1. test/shipping.test.ts: add a test for "]],
+      [["ink","    a $50 order. It fails today."]],
+    ],
+    [
+      [["ink"," 2. src/cart/shipping.ts: change total > "]],
+      [["ink","    50 to total >= 50."]],
+    ],
+    [
+      [["ink"," 3. "], ["strong","Verify:"], ["ink"," run the shipping tests after "]],
+      [["ink","    each step, then all tests."]],
+    ],
+    [
+      [],
+      [["ink"," "], ["strong","Risk:"], ["ink"," low. Only an order of exactly $50 "]],
+      [["ink"," changes, and nothing else calls shipping."]],
+    ],
+    [
+      [],
+      [["ok"," ⣠⣦⡀"], ["dim"," Stacked for 5s · done 8:24 AM"]],
+    ],
+    [
+      [],
+      [["clay","Plan approval required"], ["dim"," | "], ["clay","/plan approve"], ["dim"," | "]],
+      [["clay","reply to revise"], ["dim"," | "], ["clay","/artifact"], ["dim"," | "], ["clay","/plan cancel"]],
     ],
   ],
   [
     [
-      [["you", " Approved implementation plan. Beginning    "]],
-      [["you", "execution...                                "]],
+      [["you"," Approved implementation plan. Beginning    "]],
+      [["you","execution...                                "]],
     ],
     [
       [],
-      [["ok", "●  "], ["dim", "read_file | file_path=… → (33 lines read)"]],
+      [["ok","●  "], ["dim","read_file | file_path=… → src/cart/shipp…"]],
     ],
     [
       [],
-      [["ink", "● Line 15 calls orders from the same second"]],
-      [["ink", " equal, so the next page skips them:"]],
+      [["ink","● Line 3 lets an order through only when it"]],
+      [["ink"," is over $50, so exactly $50 still pays:"]],
     ],
     [
       [],
-      [["faint", " ╭─ "], ["dim", "ts"], ["faint", " ─────────────────────────────"], ["chip", " copy "], ["faint", "╮"]],
-      [["ink", " "], ["faint", "│ "], ["ink", "const byTime = (a: Order, b: Order) => "], ["faint", "│"]],
-      [["ink", " "], ["faint", "│ "], ["ink", "  a.placedAt - b.placedAt;             "], ["faint", "│"]],
-      [["faint", " ╰────────────────────────────────────────╯"]],
+      [["faint"," ╭─ "], ["dim","ts"], ["faint"," ─────────────────────────────"], ["chip"," copy "], ["faint","╮"]],
+      [["ink"," "], ["faint","│ "], ["ink","if (total > 50) return 0;"], ["ink","              "], ["faint","│"]],
+      [["faint"," ╰────────────────────────────────────────╯"]],
     ],
   ],
   [
     [
-      [["ok", "●  "], ["dim", "edit_file | file_path=… → Added 2 lines,…"]],
+      [["ink"," First, a test that shows it."]],
     ],
     [
-      [["faint", " ╭─ "], ["dim", "diff"], ["faint", " ─────────────────────────────────╮"]],
-      [["ink", " "], ["faint", "│ "], ["cut", "15-   a.placedAt - b.placedAt;         "], ["faint", "│"]],
-      [["ink", " "], ["faint", "│ "], ["add", "15+   a.placedAt - b.placedAt ||       "], ["faint", "│"]],
-      [["ink", " "], ["faint", "│ "], ["add", "16+   a.id.localeCompare(b.id);        "], ["faint", "│"]],
-      [["faint", " ╰────────────────────────────────────────╯"]],
+      [["ok","●  "], ["dim","edit_file | file_pat… → Added 4 lin… (1s)"]],
     ],
     [
-      [["ok", "●  "], ["dim", "edit_file | file_path=t… → Added 10 lines"]],
-    ],
-  ],
-  [
-    [
-      [["bad", "✗  "], ["dim", "shell | command=bun… → Error: exit code …"]],
-    ],
-    [
-      [],
-      [["ink", "● One new test fails. The ids are text, and"]],
-      [["ink", " as text 10 sorts before 9."]],
-    ],
-    [
-      [["ok", "●  "], ["dim", "edit_file | file_path=… → Added 1 line, …"]],
-    ],
-    [
-      [["faint", " ╭─ "], ["dim", "diff"], ["faint", " ─────────────────────────────────╮"]],
-      [["ink", " "], ["faint", "│ "], ["cut", "16-   a.id.localeCompare(b.id);        "], ["faint", "│"]],
-      [["ink", " "], ["faint", "│ "], ["add", "16+   Number(a.id) - Number(b.id);     "], ["faint", "│"]],
-      [["faint", " ╰────────────────────────────────────────╯"]],
-    ],
-    [
-      [["ok", "●  "], ["dim", "shell | command=bun… → bun test v1.5.0 (…"]],
+      [["faint"," ╭─ "], ["dim","diff"], ["faint"," ─────────────────────────────────╮"]],
+      [["ink"," "], ["faint","│ "], ["dim"," 8  test(\"a large order ships free\", ()"], ["faint","│"]],
+      [["ink"," "], ["faint","│ "], ["dim","    => {                               "], ["faint","│"]],
+      [["ink"," "], ["faint","│ "], ["dim"," 9    expect(shipping(80)).toBe(0);    "], ["faint","│"]],
+      [["ink"," "], ["faint","│ "], ["dim","10  });                                "], ["faint","│"]],
+      [["ink"," "], ["faint","│ "], ["add","11+                                    "], ["faint","│"]],
+      [["ink"," "], ["faint","│ "], ["add","12+ test(\"a $50 order ships free\", ()  "], ["faint","│"]],
+      [["ink"," "], ["faint","│ "], ["ink","  "], ["add","+ => {                               "], ["faint","│"]],
+      [["ink"," "], ["faint","│ "], ["add","13+   expect(shipping(50)).toBe(0);    "], ["faint","│"]],
+      [["ink"," "], ["faint","│ "], ["add","14+ });                                "], ["faint","│"]],
+      [["faint"," ╰────────────────────────────────────────╯"]],
     ],
   ],
   [
     [
-      [["ink", "● The export pages by time and id now, so"]],
-      [["ink", " orders placed in the same second stay in."]],
-      [["ink", " Two files changed, two tests added, 7"]],
-      [["ink", " pass."]],
+      [["bad","✗  "], ["dim","shell(bash) | command… → Error: exi… (1s)"]],
     ],
     [
       [],
-      [["ok", " ⣠⣦⡀"], ["dim", " Settled for 4m 12s · done 2:24 PM"]],
+      [["ink","● The new test fails as it should: it "]],
+      [["ink"," expects 0 and gets 5. Now the fix."]],
+    ],
+    [
+      [["ok","●  "], ["dim","edit_file | file_pat… → Added 1 lin… (1s)"]],
+    ],
+    [
+      [["faint"," ╭─ "], ["dim","diff"], ["faint"," ─────────────────────────────────╮"]],
+      [["ink"," "], ["faint","│ "], ["cut","3-   if (total > 50) return 0;         "], ["faint","│"]],
+      [["ink"," "], ["faint","│ "], ["add","3+   if (total >= 50) return 0;        "], ["faint","│"]],
+      [["faint"," ╰────────────────────────────────────────╯"]],
+    ],
+    [
+      [["ok","●  "], ["dim","Ran 2 shell commands"], ["faint"," (ctrl+o to expand)"]],
+    ],
+  ],
+  [
+    [
+      [["ink","● A $50 order ships free now. One character"]],
+      [["ink"," was missing in src/cart/shipping.ts: > is"]],
+      [["ink"," now >=. The new test failed before the "]],
+      [["ink"," fix, and all 6 tests pass after it."]],
     ],
     [
       [],
-      [["rule", "────────────────────────────────────────────"]],
-      [["ink", "> "], ["faint", "Add a test for an empty export"]],
-      [["rule", "────────────────────────────────────────────"]],
-      [["ink", "  "], ["mode", "∞ auto mode on"], ["faint", " (shift+tab to cycle)"]],
+      [["ok"," ⣠⣦⡀"], ["dim"," Settled for 8s · done 8:24 AM"]],
+    ],
+    [
+      [],
+      [["rule","────────────────────────────────────────────"]],
+      [["ink","> "]],
+      [["rule","────────────────────────────────────────────"]],
+      [["faint","  "], ["mode","∞ auto mode on"], ["faint"," (shift+tab to cycle)"]],
     ],
   ],
 ];
 
 /** the last rows of the whole session, as they stand in the window when the job is done */
 export const TERM: { wide: Cells[]; slim: Cells[] } = { wide: [
-  [["bad", "✗  "], ["dim", "shell | command=bun test export → Error: exit code 1 bun test v1.5.0 (9749a871a) --- stderr --- …"]],
+  [["bad","✗  "], ["dim","shell(bash) | command=bun test shipping → Error: exit code 1 bun test v1.4.5 (a7733435c) --… (1s)"]],
   [],
-  [["ink", "● One new test fails. The ids are text, and as text 10 sorts before 9."]],
-  [["ok", "●  "], ["dim", "edit_file | file_path="], ["link", "src/export/orders.ts"], ["dim", " → Added 1 line, removed 1 line"]],
-  [["faint", " ╭─ "], ["dim", "diff"], ["faint", " ─────────────────────────────────────────────────────────────────────────────────────────╮"]],
-  [["ink", " "], ["faint", "│ "], ["cut", "16-   a.id.localeCompare(b.id);                                                                "], ["faint", "│"]],
-  [["ink", " "], ["faint", "│ "], ["add", "16+   Number(a.id) - Number(b.id);                                                             "], ["faint", "│"]],
-  [["faint", " ╰────────────────────────────────────────────────────────────────────────────────────────────────╯"]],
-  [["ok", "●  "], ["dim", "shell | command=bun test export → bun test v1.5.0 (9749a871a)… (+6 lines)"], ["faint", " (ctrl+o to expand)"]],
+  [["ink","● The new test fails as it should: it expects 0 and gets 5. Now the fix."]],
+  [["ok","●  "], ["dim","edit_file | file_path="], ["link","src/cart/shipping.ts"], ["dim"," → Added 1 line, removed 1 line (1s)"]],
+  [["faint"," ╭─ "], ["dim","diff"], ["faint"," ─────────────────────────────────────────────────────────────────────────────────────────╮"]],
+  [["ink"," "], ["faint","│ "], ["cut","3-   if (total > 50) return 0;                                                                 "], ["faint","│"]],
+  [["ink"," "], ["faint","│ "], ["add","3+   if (total >= 50) return 0;                                                                "], ["faint","│"]],
+  [["faint"," ╰────────────────────────────────────────────────────────────────────────────────────────────────╯"]],
+  [["ok","●  "], ["dim","Ran 2 shell commands"], ["faint"," (ctrl+o to expand)"]],
   [],
-  [["ink", "● The export pages by time and id now, so orders placed in the same second stay in. Two files"]],
-  [["ink", " changed, two tests added, 7 pass."]],
+  [["ink","● A $50 order ships free now. One character was missing in src/cart/shipping.ts: > is now >=. The "]],
+  [["ink"," new test failed before the fix, and all 6 tests pass after it."]],
   [],
-  [["ok", " ⣠⣦⡀"], ["dim", " Settled for 4m 12s · done 2:24 PM"]],
+  [["ok"," ⣠⣦⡀"], ["dim"," Settled for 8s · done 8:24 AM"]],
   [],
-  [["rule", "────────────────────────────────────────────────────────────────────────────────────────────────────"]],
-  [["ink", "> "], ["faint", "Add a test for an empty export"]],
-  [["rule", "────────────────────────────────────────────────────────────────────────────────────────────────────"]],
-  [["ink", "  "], ["mode", "∞ auto mode on"], ["faint", " (shift+tab to cycle) · anthropic/claude-opus-5-6 · Tab: accept suggestion"]],
+  [["rule","────────────────────────────────────────────────────────────────────────────────────────────────────"]],
+  [["ink","> "]],
+  [["rule","────────────────────────────────────────────────────────────────────────────────────────────────────"]],
+  [["faint","  "], ["mode","∞ auto mode on"], ["faint"," (shift+tab to cycle) · llama/claude"]],
 ], slim: [
-  [["bad", "✗  "], ["dim", "shell | command=bun … → Error: exit code 1…"]],
+  [["bad","✗  "], ["dim","shell(bash) | command=… → Error: exit… (1s)"]],
   [],
-  [["ink", "● One new test fails. The ids are text, and"]],
-  [["ink", " as text 10 sorts before 9."]],
-  [["ok", "●  "], ["dim", "edit_file | file_path=s… → Added 1 line, r…"]],
-  [["faint", " ╭─ "], ["dim", "diff"], ["faint", " ───────────────────────────────────╮"]],
-  [["ink", " "], ["faint", "│ "], ["cut", "16-   a.id.localeCompare(b.id);          "], ["faint", "│"]],
-  [["ink", " "], ["faint", "│ "], ["add", "16+   Number(a.id) - Number(b.id);       "], ["faint", "│"]],
-  [["faint", " ╰──────────────────────────────────────────╯"]],
-  [["ok", "●  "], ["dim", "shell | command=bun … → bun test v1.5.0 (9…"]],
+  [["ink","● The new test fails as it should: it expects"]],
+  [["ink"," 0 and gets 5. Now the fix."]],
+  [["ok","●  "], ["dim","edit_file | file_pat… → Added 1 line,… (1s)"]],
+  [["faint"," ╭─ "], ["dim","diff"], ["faint"," ───────────────────────────────────╮"]],
+  [["ink"," "], ["faint","│ "], ["cut","3-   if (total > 50) return 0;           "], ["faint","│"]],
+  [["ink"," "], ["faint","│ "], ["add","3+   if (total >= 50) return 0;          "], ["faint","│"]],
+  [["faint"," ╰──────────────────────────────────────────╯"]],
+  [["ok","●  "], ["dim","Ran 2 shell commands"], ["faint"," (ctrl+o to expand)"]],
   [],
-  [["ink", "● The export pages by time and id now, so"]],
-  [["ink", " orders placed in the same second stay in."]],
-  [["ink", " Two files changed, two tests added, 7 pass."]],
+  [["ink","● A $50 order ships free now. One character "]],
+  [["ink"," was missing in src/cart/shipping.ts: > is "]],
+  [["ink"," now >=. The new test failed before the fix,"]],
+  [["ink"," and all 6 tests pass after it."]],
   [],
-  [["ok", " ⣠⣦⡀"], ["dim", " Settled for 4m 12s · done 2:24 PM"]],
+  [["ok"," ⣠⣦⡀"], ["dim"," Settled for 8s · done 8:24 AM"]],
   [],
-  [["rule", "──────────────────────────────────────────────"]],
-  [["ink", "> "], ["faint", "Add a test for an empty export"]],
-  [["rule", "──────────────────────────────────────────────"]],
-  [["ink", "  "], ["mode", "∞ auto mode on"], ["faint", " (shift+tab to cycle)"]],
+  [["rule","──────────────────────────────────────────────"]],
+  [["ink","> "]],
+  [["rule","──────────────────────────────────────────────"]],
+  [["faint","  "], ["mode","∞ auto mode on"], ["faint"," (shift+tab to cycle)"]],
 ] };

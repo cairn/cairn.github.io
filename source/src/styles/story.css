@@ -145,7 +145,7 @@
     [data-story] { --pic: calc(37svh - var(--top)); } [data-story] .hero { --lead: 180px; } [data-story] .step[data-n="4"] .note { display: none; }
     [data-story] .calls { gap: 4px; } [data-story] .call { height: 57px; padding-block: 3px; } [data-story] .answer { min-height: 92px; padding: 6px 0 8px; } [data-story] main .summit .set { padding-top: calc(var(--top) + 14px); } [data-story] .begin { padding-top: 6px; } [data-story] .begin .lead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     [data-story] .ways span { display: none; }
-    /* in the fifth stop the failed line, the repair and "7 passed" stand there together */ [data-story] main .agent .set { --stone: 12px; } [data-story] .laid { height: 10px; } [data-story] .sheet { margin-top: 10px; } [data-story] .step[data-n="4"] { --room: calc(100svh - var(--top) - var(--foot) - var(--pic) - 124px - var(--n) * 12px); }
+    /* in the fifth stop the failed line, the repair and the tests that pass stand there together */ [data-story] main .agent .set { --stone: 12px; } [data-story] .laid { height: 10px; } [data-story] .sheet { margin-top: 10px; } [data-story] .step[data-n="4"] { --room: calc(100svh - var(--top) - var(--foot) - var(--pic) - 124px - var(--n) * 12px); }
     /* the whole session has to fit between the menu and the lower edge */ [data-story] .term { align-self: end; }
     [data-story] .names { font-size: 15.5px; gap: 5px; } [data-story] .names span { padding: 3px 8px 4px; } [data-story] .models .lead { font-size: 15px; line-height: 1.38; } [data-story] .choice { margin-top: 8px; } [data-story] .goes { font-size: 16px; } [data-story] .keys { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   }

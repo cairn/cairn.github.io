@@ -68,7 +68,7 @@ export class FireWorld extends Solid {
   }
   /** the first view of the lantern, for the flight that ends there */
   private landing = (): Eye => { const { D, up, turn } = this.round((LANDED - LATE) / OWN), yaw = turn + TURNED, S = this.scale, o = this.home ?? this.off; return { e: [-Math.sin(yaw) * D * METRE, -Math.cos(yaw) * D * METRE, up * METRE], yaw, pitch: PITCH * RAD, focal: F * S, x: (COL - o.x) * S, y: (ROW - o.y - Math.round(17 * ease(this.shut))) * S }; };
-  private hides = (v: Eye) => v.y - v.focal * Math.tan(v.pitch) + (edge(flight.w) - ROW + F * Math.tan(PITCH * RAD) - 2) * this.scale;
+  private hides = (v: Eye) => !this.canvas.isConnected ? 0 : v.y - v.focal * Math.tan(v.pitch) + (edge(flight.w) - ROW + F * Math.tan(PITCH * RAD) - 2) * this.scale;
   /** everything that follows from the position and nothing else */
   private place() {
     const w = this.p * LONG, p = clamp((w - LATE) / OWN, 0, 1), c = ease(this.shut), { go, D, up, turn } = this.round(p); this.veil = this.still ? 1 : ease(part(comes("fire", w), .36, .94)); this.thru = false; this.shift = [0, 0]; if (!this.still) flight.shut = c;
@@ -87,7 +87,7 @@ export class FireWorld extends Solid {
   protected sight() { return this.thru ? this.p.toFixed(4) : ""; }
   /** the lantern goes round, so the sky behind it does too */
   protected step(dt: number, ticked: boolean) {
-    let busy = false; if (this.still) return false; flight.step(this.clock); const at = clamp(flight.w / LONG, 0, 1); if (at !== this.p) { this.p = at; busy = true; }
+    let busy = false; if (this.still) return false; flight.step(this.clock); /* the page is on the way already, but the picture is not: the lantern is still the lamp of the valley */ const early = flight.w < 0 && !!flight.from ? "hidden" : ""; if (this.canvas.style.visibility !== early) this.canvas.style.visibility = early; const at = clamp(flight.w / LONG, 0, 1); if (at !== this.p) { this.p = at; busy = true; }
     const s = this.closing ? 1 : 0; if (this.shut !== s) { this.shut = clamp(this.shut + Math.sign(s - this.shut) * dt / .95, 0, 1); busy = true; }
     if (this.rise < 1.6) { /* when the names go by quickly the flame keeps up with them */ this.rise += dt * (this.next ? 7 : 1.75); busy = true; if (this.rise > .50 && this.next) this.light(this.next); } if (this.flare > 0) { this.flare = Math.max(0, this.flare - dt * 1.3); busy = true; }
     if (busy) this.place(); if (ticked && this.shut < .4 && F / Math.abs(this.cam[1]) > 14 && this.tick % 5 === 0) this.spark(false);

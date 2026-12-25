@@ -29,9 +29,10 @@ function words(stage: HTMLElement, id: Id) {
 /** one place after the other. The pictures themselves make the way (a camera, a light); here the stages only learn that they come and go, and which of them lies on top.
     `--rise`, 0 to 1, is for a place without a living picture: it then comes as a plain fade. The way through the dark (iris.ts) is drawn here, because it lies over both */
 function rising(id: Id, stage: HTMLElement, dark: HTMLElement | null, before: HTMLElement | null) {
-  const s = STORY[id] as { over: number; by?: string }, iris = s.by === "dark" && dark ? new Iris(dark) : null, through = s.by === "gate"; let state = "", px = 3, high = 0, wide = 0;
+  const s = STORY[id] as { over: number; by?: string }, iris = s.by === "dark" && dark ? new Iris(dark) : null, through = s.by === "gate", flown = s.by === "flight"; let state = "", px = 3, high = 0, wide = 0;
   const size = () => { px = Math.max(1, Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--px")) || 3)); high = stage.offsetHeight; wide = stage.offsetWidth; const { up, down } = beyond(); iris?.size(wide, high, px, up, down); }; size();
   const set = (w: number, raw: number) => {
+    /* a flight needs both pictures, and on a fast way back it is there before the words are */ if (flown) w = Math.min(w, raw * STORY[id].long);
     const t = !s.over ? 1 : raw <= 0 ? 0 : clamp(w / s.over), now = t <= 0 ? "wait" : t >= 1 ? "here" : "rise";
     if (now !== state) { state = now; stage.dataset.is = now; if (before) { before.toggleAttribute("data-gone", now === "here"); before.toggleAttribute("data-goes", now === "rise"); before.closest("section")!.toggleAttribute("data-above", through && now === "rise"); } }
     if (now !== "rise") return; for (const el of [stage, before]) el?.style.setProperty("--rise", t.toFixed(3));

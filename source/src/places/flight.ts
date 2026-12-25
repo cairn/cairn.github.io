@@ -1,7 +1,7 @@
 /* THE FLIGHT: from the view over the whole valley down to the lantern on the lone rock. The valley and the fire are two pictures, one behind the other, but for this way they have ONE eye.
    The valley paints rock, cloud and sky, the fire paints its lantern and the ground it stands on, on top of that rock and with the same camera, new for every picture. So nothing is faded into something else: the lantern is
    there from the first moment, two pixels high, and it only comes nearer. Where the eye is follows from the scroll and from nothing else, so the way back is the same way. */
-import { clamp, ease, ends } from "../data/story";
+import { STORY, clamp, ease, ends } from "../data/story";
 type V3 = [number, number, number];
 
 /** An eye, as both places understand it. `e`: where it stands, seen from the flame, in metres of the valley (right, away, up). Where it looks in radians, yaw to the right and pitch downwards.
@@ -12,6 +12,9 @@ export type Eye = { e: V3; yaw: number; pitch: number; focal: number; x: number;
 export const FLAME: V3 = [95.3, 2.1, 26.7], METRE = .17, TURNED = (80 * Math.PI) / 180;
 /** the way in windows of the fire: here the eye has arrived. And the start of the valley on the same line */
 export const LANDED = 1.3228, VALLEY0 = -ends("keep-going");
+
+/** here the valley goes; so near to its start the lantern may still be when it goes; how far the picture may be behind the page, as a share of what is left */
+const OVER = STORY.fire.over, NEAR = .04, SLACK = 1.7;
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t, part = (v: number, a: number, b: number) => clamp((v - a) / (b - a));
 /** where the flame stands in the window, seen by this eye */
@@ -30,13 +33,16 @@ export function between(a: Eye, b: Eye, t: number): Eye {
 /** where the page stands and where the picture is on its way there, in windows of the fire. Both places ask, and in one frame both get the same answer: otherwise the lantern would tremble on its rock */
 class Flight {
   /** the last view over the valley, and the first one of the lantern. null while that place has no living picture */ from: (() => Eye) | null = null; to: (() => Eye) | null = null;
-  /** how far down the window the fire's own sky hides the valley, in css pixels, seen by this eye. The valley need not paint there */ hides: ((v: Eye) => number) | null = null;
+  /** how far down the window the fire's own sky hides the valley, in css pixels, seen by this eye. 0 as long as nobody sees the fire. The valley need not paint there */ hides: ((v: Eye) => number) | null = null;
   /** 0 to 1: the lantern is shut, and its light stays with it */ shut = 0;
   w = NaN; private aim = NaN; private last = 0;
   go(w: number) { this.aim = w; if (Number.isNaN(this.w)) this.w = w; }
   /** at once, when there is nothing to follow */ stand(w: number) { this.w = this.aim = w; }
-  /** `now` is the time of the frame */
-  step(now: number) { if (now === this.last) return; const dt = Math.min(.05, (now - this.last) / 1000), d = this.aim - this.w; this.last = now; if (d) this.w = Math.abs(d) < .0008 ? this.aim : this.w + d * (1 - Math.exp(-dt / .1)); }
+  /** `now` is the time of the frame. The picture follows the page softly, but at both ends of the way it has to be there when the page is: from there on the page shows only one of the two pictures (parts/stage.tsx) */
+  step(now: number) {
+    if (now === this.last) return; const dt = clamp((now - this.last) / 1000, 0, .05), a = this.aim, d = a - this.w; this.last = now; if (!d) return; this.w = Math.abs(d) < .0008 ? a : this.w + d * (1 - Math.exp(-dt / .1));
+    if (a < OVER) this.w = Math.min(this.w, NEAR + Math.max(0, a) * SLACK); if (a > 0) this.w = Math.max(this.w, OVER - Math.max(0, OVER - a) * SLACK);
+  }
   /** one of the two places is missing: this stands in for it */
   eye(from: Eye | null, to: Eye | null): Eye { const a = from ?? this.from?.() ?? START, b = to ?? this.to?.() ?? { ...END, x: a.x, y: a.y }; return this.w <= 0 ? a : between(a, b, part(this.w, 0, LANDED)); }
 }

@@ -54,7 +54,7 @@ h1 span { display: block; }
 .run ol { margin-top: 10px; font-size: 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
 .run li { border: 0 !important; box-shadow: none !important; display: flex; align-items: baseline; white-space: pre; color: #b5b4b5; transition: opacity .2s; }
 .run li b { flex: none; font-weight: 400; } .run li span { flex: 0 1 auto; min-width: 3ch; overflow: hidden; text-overflow: ellipsis; } .run li em { flex: 0 1 auto; min-width: 8ch; overflow: hidden; text-overflow: ellipsis; margin-left: 1ch; font-style: normal; }
-.run li i { flex: none; width: 3ch; font: normal 14px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", monospace; font-variant-emoji: emoji; } .run li[data-at="now"] i { opacity: .5; } .run li small { flex: none; margin-left: 1ch; font: inherit; color: var(--dim); }
+.run li i { flex: none; width: 2.5ch; font-style: normal; } .run li[data-at="now"] i { color: var(--dim); } .run li small { flex: none; margin-left: 1ch; font: inherit; color: var(--dim); }
 .run li[data-at="later"] { opacity: 0; }
 .foot { margin-top: auto; }
 .verb { color: #b5b4b5; margin-bottom: 10px; } .verb i { font-style: normal; margin-right: 1ch; }

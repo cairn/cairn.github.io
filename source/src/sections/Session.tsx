@@ -50,7 +50,7 @@ export function Session({ world, still, onBuilt, onBegin }: { world: React.RefOb
       ) : (
         <div className="run">
           <div className="top"><p className="said t-you">{task.ask}</p><small>{task.foot ? "Recorded run" : "Sample"}</small></div>
-          <ol>{task.steps.map((s, i) => <li key={i} data-at={done > i ? "done" : done === i ? "now" : "later"}><i aria-hidden="true">{s.icon}</i>{s.tool && <b>{s.tool}</b>}<span>{s.on}</span>{done > i && s.out && <em>→ {s.out}</em>}{done > i && s.more && <small>+{s.more}</small>}</li>)}</ol>
+          <ol>{task.steps.map((s, i) => <li key={i} data-at={done > i ? "done" : done === i ? "now" : "later"}><i className="t-ok" aria-hidden="true">●</i>{s.tool && <b>{s.tool}</b>}<span className={s.link ? "t-link" : undefined}>{s.on}</span>{done > i && s.out && <em>→ {s.out}</em>}{done > i && s.more && <small>+{s.more}</small>}</li>)}</ol>
           <div className="foot">
             {end ? <><p className="recap"><i aria-hidden="true">●</i>{task.recap}</p><p className="verb"><i className="t-ok" aria-hidden="true"><Braille t="⣠⣦⡀" /></i>{foot}</p><button type="button" className="next" data-next onClick={next}>Give it more work</button></> : <button type="button" className="stop" data-stop onClick={() => { if (performance.now() - since.current > TWICE) stop(); }}><span className="with-keys">esc to interrupt</span><span className="by-touch">Interrupt</span></button>}
           </div>

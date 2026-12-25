@@ -26,7 +26,7 @@ Commit the source together with the built files.
 
 ## Cairn's screens
 
-What the page shows of Cairn is a recording, copied cell by cell. No provider was connected for it: Claude answered Cairn's requests over a local address, and Cairn, its edits and the tests are real. To record it again, with whichever model your Cairn starts with:
+What the page shows of Cairn is a recording, copied cell by cell. No provider was connected for it: Claude answered Cairn's requests over a local address, and Cairn, its edits and the tests are real. It is a development build of 22 December 2026 that also calls itself 0.5.0: the released 0.5.0 still marks its tools with emoji. To record it again, with whichever model your Cairn starts with:
 
 ```sh
 cd record

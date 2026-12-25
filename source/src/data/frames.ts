@@ -1,6 +1,6 @@
-/* Written by record/draw.ts: do not edit. A run of Cairn 0.5.0, recorded on 25 December 2026 and copied cell by cell, from the first word to the last.
+/* Written by record/draw.ts: do not edit. A run of Cairn (the development build of 22 December 2026, newer than 0.5.0), recorded on 25 December 2026 and copied cell by cell, from the first word to the last.
    The project is small and was made for this, but its bug, the edits and what the tests printed are real. No provider was connected: Claude answered Cairn's requests over a local address. */
-export type Tone = "ink" | "strong" | "dim" | "faint" | "rule" | "ok" | "bad" | "clay" | "mode" | "you" | "cut" | "add" | "chip" | "word" | "num" | "name" | "str";
+export type Tone = "ink" | "strong" | "dim" | "faint" | "rule" | "ok" | "bad" | "clay" | "mode" | "link" | "you" | "cut" | "add" | "chip" | "word" | "num" | "name" | "str";
 export type Cells = [Tone, string][];
 
 /** how many cells a row has: in a wide panel, in a slim one */
@@ -16,7 +16,7 @@ export const WIDE: Cells[][][] = [
   ],
   [
     [
-      [["ok","🔍 "], ["dim","Searched 1 pattern, read 2 files"], ["faint"," (ctrl+o to expand)"]],
+      [["ok","●  "], ["dim","Searched 1 pattern, read 2 files"], ["faint"," (ctrl+o to expand)"]],
     ],
     [
       [],
@@ -25,11 +25,11 @@ export const WIDE: Cells[][][] = [
     ],
     [
       [],
-      [["ink"," 1. test/shipping.test.ts"], ["strong",":"], ["ink"," add a test for a $50 order. It "]],
+      [["ink"," 1. test/shipping.test.ts: add a test for a $50 order. It "]],
       [["ink","    fails today."]],
     ],
     [
-      [["ink"," 2. src/cart/shipping.ts"], ["strong",":"], ["ink"," change total > 50 to total >= 50."]],
+      [["ink"," 2. src/cart/shipping.ts: change total > 50 to total >= 50."]],
     ],
     [
       [["ink"," 3. "], ["strong","Verify:"], ["ink"," run the shipping tests after each step, then all "]],
@@ -41,7 +41,8 @@ export const WIDE: Cells[][][] = [
       [["ink"," else calls shipping."]],
     ],
     [
-      [["ok"," ⣠⣦⡀"], ["dim"," Stacked for 13s · done 6:39 AM"]],
+      [],
+      [["ok"," ⣠⣦⡀"], ["dim"," Stacked for 5s · done 8:24 AM"]],
     ],
     [
       [],
@@ -55,7 +56,7 @@ export const WIDE: Cells[][][] = [
     ],
     [
       [],
-      [["ok","📖 "], ["dim","read_file | file_path=src/cart… → src/cart/shipping.ts:2 (sh…"]],
+      [["ok","●  "], ["dim","read_file | file_path="], ["link","src/cart"], ["dim","… → src/cart/shipping.ts:3 (sh…"]],
     ],
     [
       [],
@@ -74,7 +75,7 @@ export const WIDE: Cells[][][] = [
       [["ink"," First, a test that shows it."]],
     ],
     [
-      [["ok","🖊  "], ["dim","edit_file | file_path=test/shipping.tes… → Added 4 lines (8s)"]],
+      [["ok","●  "], ["dim","edit_file | file_path="], ["link","test/shipping.tes"], ["dim","… → Added 4 lines (1s)"]],
     ],
     [
       [["faint"," ╭─ "], ["dim","diff"], ["faint"," ─────────────────────────────────────────────────────╮"]],
@@ -90,7 +91,7 @@ export const WIDE: Cells[][][] = [
   ],
   [
     [
-      [["bad","✗  "], ["dim","shell(bash) | command=bun tes… → Error: exit code 1 bu… (31s)"]],
+      [["bad","✗  "], ["dim","shell(bash) | command=bun tes… → Error: exit code 1 bun… (1s)"]],
     ],
     [
       [],
@@ -98,16 +99,16 @@ export const WIDE: Cells[][][] = [
       [["ink"," the fix."]],
     ],
     [
-      [["ok","🖊  "], ["dim","edit_file | file_path=src/ca… → Added 1 line, removed 1… (1s)"]],
+      [["ok","●  "], ["dim","edit_file | file_path="], ["link","src/ca"], ["dim","… → Added 1 line, removed 1… (1s)"]],
     ],
     [
       [["faint"," ╭─ "], ["dim","diff"], ["faint"," ─────────────────────────────────────────────────────╮"]],
-      [["ink"," "], ["faint","│ "], ["cut","3- total > 50                                              "], ["faint","│"]],
-      [["ink"," "], ["faint","│ "], ["add","3+ total >= 50                                             "], ["faint","│"]],
+      [["ink"," "], ["faint","│ "], ["cut","3-   if (total > 50) return 0;                             "], ["faint","│"]],
+      [["ink"," "], ["faint","│ "], ["add","3+   if (total >= 50) return 0;                            "], ["faint","│"]],
       [["faint"," ╰────────────────────────────────────────────────────────────╯"]],
     ],
     [
-      [["ok","💻 "], ["dim","Ran 2 shell commands"], ["faint"," (ctrl+o to expand)"]],
+      [["ok","●  "], ["dim","Ran 2 shell commands"], ["faint"," (ctrl+o to expand)"]],
     ],
   ],
   [
@@ -117,7 +118,8 @@ export const WIDE: Cells[][][] = [
       [["ink"," the fix, and all 6 tests pass after it."]],
     ],
     [
-      [["ok"," ⣠⣦⡀"], ["dim"," Settled for 1m 19s · done 6:40 AM"]],
+      [],
+      [["ok"," ⣠⣦⡀"], ["dim"," Settled for 8s · done 8:24 AM"]],
     ],
     [
       [],
@@ -139,7 +141,7 @@ export const SLIM: Cells[][][] = [
   ],
   [
     [
-      [["ok","🔍 "], ["dim","Searched 1 pattern, read 2 files"]],
+      [["ok","●  "], ["dim","Searched 1 pattern, read 2 files"]],
     ],
     [
       [],
@@ -149,11 +151,11 @@ export const SLIM: Cells[][][] = [
     ],
     [
       [],
-      [["ink"," 1. test/shipping.test.ts"], ["strong",":"], ["ink"," add a test for "]],
+      [["ink"," 1. test/shipping.test.ts: add a test for "]],
       [["ink","    a $50 order. It fails today."]],
     ],
     [
-      [["ink"," 2. src/cart/shipping.ts"], ["strong",":"], ["ink"," change total > "]],
+      [["ink"," 2. src/cart/shipping.ts: change total > "]],
       [["ink","    50 to total >= 50."]],
     ],
     [
@@ -166,7 +168,8 @@ export const SLIM: Cells[][][] = [
       [["ink"," changes, and nothing else calls shipping."]],
     ],
     [
-      [["ok"," ⣠⣦⡀"], ["dim"," Stacked for 13s · done 6:39 AM"]],
+      [],
+      [["ok"," ⣠⣦⡀"], ["dim"," Stacked for 5s · done 8:24 AM"]],
     ],
     [
       [],
@@ -181,7 +184,7 @@ export const SLIM: Cells[][][] = [
     ],
     [
       [],
-      [["ok","📖 "], ["dim","read_file | file_path=… → src/cart/shipp…"]],
+      [["ok","●  "], ["dim","read_file | file_path=… → src/cart/shipp…"]],
     ],
     [
       [],
@@ -200,7 +203,7 @@ export const SLIM: Cells[][][] = [
       [["ink"," First, a test that shows it."]],
     ],
     [
-      [["ok","🖊  "], ["dim","edit_file | file_pat… → Added 4 lin… (8s)"]],
+      [["ok","●  "], ["dim","edit_file | file_pat… → Added 4 lin… (1s)"]],
     ],
     [
       [["faint"," ╭─ "], ["dim","diff"], ["faint"," ─────────────────────────────────╮"]],
@@ -218,7 +221,7 @@ export const SLIM: Cells[][][] = [
   ],
   [
     [
-      [["bad","✗  "], ["dim","shell(bash) | command… → Error: ex… (31s)"]],
+      [["bad","✗  "], ["dim","shell(bash) | command… → Error: exi… (1s)"]],
     ],
     [
       [],
@@ -226,16 +229,16 @@ export const SLIM: Cells[][][] = [
       [["ink"," expects 0 and gets 5. Now the fix."]],
     ],
     [
-      [["ok","🖊  "], ["dim","edit_file | file_pat… → Added 1 lin… (1s)"]],
+      [["ok","●  "], ["dim","edit_file | file_pat… → Added 1 lin… (1s)"]],
     ],
     [
       [["faint"," ╭─ "], ["dim","diff"], ["faint"," ─────────────────────────────────╮"]],
-      [["ink"," "], ["faint","│ "], ["cut","3- total > 50                          "], ["faint","│"]],
-      [["ink"," "], ["faint","│ "], ["add","3+ total >= 50                         "], ["faint","│"]],
+      [["ink"," "], ["faint","│ "], ["cut","3-   if (total > 50) return 0;         "], ["faint","│"]],
+      [["ink"," "], ["faint","│ "], ["add","3+   if (total >= 50) return 0;        "], ["faint","│"]],
       [["faint"," ╰────────────────────────────────────────╯"]],
     ],
     [
-      [["ok","💻 "], ["dim","Ran 2 shell commands"], ["faint"," (ctrl+o to expand)"]],
+      [["ok","●  "], ["dim","Ran 2 shell commands"], ["faint"," (ctrl+o to expand)"]],
     ],
   ],
   [
@@ -246,7 +249,8 @@ export const SLIM: Cells[][][] = [
       [["ink"," fix, and all 6 tests pass after it."]],
     ],
     [
-      [["ok"," ⣠⣦⡀"], ["dim"," Settled for 1m 19s · done 6:40 AM"]],
+      [],
+      [["ok"," ⣠⣦⡀"], ["dim"," Settled for 8s · done 8:24 AM"]],
     ],
     [
       [],
@@ -260,41 +264,43 @@ export const SLIM: Cells[][][] = [
 
 /** the last rows of the whole session, as they stand in the window when the job is done */
 export const TERM: { wide: Cells[]; slim: Cells[] } = { wide: [
-  [["bad","✗  "], ["dim","shell(bash) | command=bun test shipping → Error: exit code 1 bun test v1.4.5 (a7733435c) -… (31s)"]],
+  [["bad","✗  "], ["dim","shell(bash) | command=bun test shipping → Error: exit code 1 bun test v1.4.5 (a7733435c) --… (1s)"]],
   [],
   [["ink","● The new test fails as it should: it expects 0 and gets 5. Now the fix."]],
-  [["ok","🖊  "], ["dim","edit_file | file_path=src/cart/shipping.ts → Added 1 line, removed 1 line (1s)"]],
+  [["ok","●  "], ["dim","edit_file | file_path="], ["link","src/cart/shipping.ts"], ["dim"," → Added 1 line, removed 1 line (1s)"]],
   [["faint"," ╭─ "], ["dim","diff"], ["faint"," ─────────────────────────────────────────────────────────────────────────────────────────╮"]],
-  [["ink"," "], ["faint","│ "], ["cut","3- total > 50                                                                                  "], ["faint","│"]],
-  [["ink"," "], ["faint","│ "], ["add","3+ total >= 50                                                                                 "], ["faint","│"]],
+  [["ink"," "], ["faint","│ "], ["cut","3-   if (total > 50) return 0;                                                                 "], ["faint","│"]],
+  [["ink"," "], ["faint","│ "], ["add","3+   if (total >= 50) return 0;                                                                "], ["faint","│"]],
   [["faint"," ╰────────────────────────────────────────────────────────────────────────────────────────────────╯"]],
-  [["ok","💻 "], ["dim","Ran 2 shell commands"], ["faint"," (ctrl+o to expand)"]],
+  [["ok","●  "], ["dim","Ran 2 shell commands"], ["faint"," (ctrl+o to expand)"]],
   [],
   [["ink","● A $50 order ships free now. One character was missing in src/cart/shipping.ts: > is now >=. The "]],
   [["ink"," new test failed before the fix, and all 6 tests pass after it."]],
-  [["ok"," ⣠⣦⡀"], ["dim"," Settled for 1m 19s · done 6:40 AM"]],
+  [],
+  [["ok"," ⣠⣦⡀"], ["dim"," Settled for 8s · done 8:24 AM"]],
   [],
   [["rule","────────────────────────────────────────────────────────────────────────────────────────────────────"]],
   [["ink","> "]],
   [["rule","────────────────────────────────────────────────────────────────────────────────────────────────────"]],
   [["faint","  "], ["mode","∞ auto mode on"], ["faint"," (shift+tab to cycle) · llama/claude"]],
 ], slim: [
-  [["bad","✗  "], ["dim","shell(bash) | command… → Error: exit… (31s)"]],
+  [["bad","✗  "], ["dim","shell(bash) | command=… → Error: exit… (1s)"]],
   [],
   [["ink","● The new test fails as it should: it expects"]],
   [["ink"," 0 and gets 5. Now the fix."]],
-  [["ok","🖊  "], ["dim","edit_file | file_pat… → Added 1 line,… (1s)"]],
+  [["ok","●  "], ["dim","edit_file | file_pat… → Added 1 line,… (1s)"]],
   [["faint"," ╭─ "], ["dim","diff"], ["faint"," ───────────────────────────────────╮"]],
-  [["ink"," "], ["faint","│ "], ["cut","3- total > 50                            "], ["faint","│"]],
-  [["ink"," "], ["faint","│ "], ["add","3+ total >= 50                           "], ["faint","│"]],
+  [["ink"," "], ["faint","│ "], ["cut","3-   if (total > 50) return 0;           "], ["faint","│"]],
+  [["ink"," "], ["faint","│ "], ["add","3+   if (total >= 50) return 0;          "], ["faint","│"]],
   [["faint"," ╰──────────────────────────────────────────╯"]],
-  [["ok","💻 "], ["dim","Ran 2 shell commands"], ["faint"," (ctrl+o to expand)"]],
+  [["ok","●  "], ["dim","Ran 2 shell commands"], ["faint"," (ctrl+o to expand)"]],
   [],
   [["ink","● A $50 order ships free now. One character "]],
   [["ink"," was missing in src/cart/shipping.ts: > is "]],
   [["ink"," now >=. The new test failed before the fix,"]],
   [["ink"," and all 6 tests pass after it."]],
-  [["ok"," ⣠⣦⡀"], ["dim"," Settled for 1m 19s · done 6:40 AM"]],
+  [],
+  [["ok"," ⣠⣦⡀"], ["dim"," Settled for 8s · done 8:24 AM"]],
   [],
   [["rule","──────────────────────────────────────────────"]],
   [["ink","> "]],

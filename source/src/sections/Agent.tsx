@@ -20,7 +20,7 @@ const over = (n: number) => (n < LAST ? LEAVE[n] : STORY.agent.cues.sheet[2]), w
 function Terminal() {
   return (
     <Slab className="term" seed={29} data-cue="term" aria-hidden="true">
-      <div className="top"><p>Cairn 0.5.0</p><small>Recorded with Claude</small></div>
+      <div className="top"><p>Cairn, development build</p><small>Recorded with Claude</small></div>
       <div className="screen" style={cols(COLS.term)}><Rows rows={TERM.wide} className="wide" /><Rows rows={TERM.slim} className="slim" /></div>
     </Slab>
   );

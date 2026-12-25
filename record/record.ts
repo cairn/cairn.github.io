@@ -1,6 +1,7 @@
 /* Gives Cairn the jobs of jobs.ts and keeps what it draws. Run it in a real terminal: bun record.ts [job ...]
    You see each session live and it is yours: read the plan and press Enter to approve it, and answer what Cairn asks. The script only types the job and turns pages.
-   It uses the provider and model your Cairn starts with, on your account. For another: CAIRN_PROVIDER=... CAIRN_MODEL=... bun record.ts Projects and recordings go to a new folder in the system's temp folder.
+   It uses the provider and model your Cairn starts with, on your account. For another: CAIRN_PROVIDER=... CAIRN_MODEL=... bun record.ts
+   A build from the source reports the number of the last release: say what it is with CAIRN_BUILD="...". Projects and recordings go to a new folder in the system's temp folder.
    Nothing is sent anywhere. Your names, home folder and host name are taken out of cairn-run.json before it is written. */
 import { cpSync, mkdirSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { homedir, hostname, tmpdir, userInfo } from "node:os";
@@ -8,7 +9,7 @@ import { join } from "node:path";
 import { JOBS, WIDTHS, type Job } from "./jobs";
 import { Screen } from "./screen";
 
-const VERSION = "0.5.0", COLS = 100, ROWS = 40, TALL = 1500;
+const COLS = 100, ROWS = 40, TALL = 1500;
 const say = (t: string) => process.stdout.write(`\r\x1b[K${t}\r\n`), stop = (t: string): never => { say(t); process.exit(1); };
 const run = (cmd: string[], cwd?: string) => { const r = Bun.spawnSync(cmd, { cwd, stderr: "pipe" }); return { ok: r.success, out: (r.stdout.toString() + r.stderr.toString()).trim() }; };
 const sleep = Bun.sleep, FOOT = /\bfor [\dhms ]+ · done \d{1,2}:\d\d/, PLAN = "Plan approval required", BEGUN = "Approved implementation plan";
@@ -36,7 +37,6 @@ if (!process.stdin.isTTY || !process.stdout.isTTY) stop("Run this in a terminal.
 if (process.stdout.columns < COLS || process.stdout.rows < ROWS) stop(`This terminal has ${process.stdout.columns} x ${process.stdout.rows} cells. Make it at least ${COLS} x ${ROWS} and start again.`);
 const cairn = Bun.which("cairn") ?? stop("cairn is not on your PATH."), version = run([cairn, "--version"]).out;
 const build = await Bun.file(realpathSync(cairn)).bytes(), sha256 = new Bun.CryptoHasher("sha256").update(build).digest("hex");
-if (!version.includes(VERSION)) stop(`The page is about Cairn ${VERSION}, and this is ${version}.`);
 const asked = process.argv.slice(2), jobs = asked.length ? asked.map((id) => JOBS.find((j) => j.id === id) ?? stop(`There is no job "${id}".`)) : JOBS;
 const base = mkdtempSync(join(tmpdir(), "cairn-run-"));
 say(`${jobs.length} ${jobs.length === 1 ? "job" : "jobs"} for ${version}, with the model it starts with, on your account.`);
@@ -90,6 +90,6 @@ async function record(job: Job) {
 const all = [];
 for (const job of jobs) { try { all.push(await record(job)); say(`${job.id}: recorded.`); } catch (e) { say(`${job.id}: not recorded. ${(e as Error).message}`); } }
 if (!all.length) stop("Nothing was recorded.");
-const file = join(base, "cairn-run.json"); writeFileSync(file, JSON.stringify({ version, sha256, system: `${process.platform} ${process.arch}`, jobs: all }));
+const file = join(base, "cairn-run.json"); writeFileSync(file, JSON.stringify({ version, build: process.env.CAIRN_BUILD || version, sha256, system: `${process.platform} ${process.arch}`, jobs: all }));
 say(""); say(`Send this file: ${file}`); say(`${hidden} private ${hidden === 1 ? "detail was" : "details were"} taken out of it. The .cast files beside it are the raw sessions: keep those, nothing was taken out of them.`);
 process.exit(0);

@@ -20,7 +20,7 @@ const over = (n: number) => (n < LAST ? LEAVE[n] : STORY.agent.cues.sheet[2]), w
 function Terminal() {
   return (
     <Slab className="term" seed={29} data-cue="term" aria-hidden="true">
-      <div className="top"><p>Cairn 0.5.0</p><small>Sample session</small></div>
+      <div className="top"><p>Cairn 0.5.0</p><small>Recorded with Claude</small></div>
       <div className="screen" style={cols(COLS.term)}><Rows rows={TERM.wide} className="wide" /><Rows rows={TERM.slim} className="slim" /></div>
     </Slab>
   );
@@ -91,7 +91,7 @@ export function Agent() {
         <ol className="stops" aria-label="Stops of the job" ref={stops} onKeyDown={keys}>
           {JOB.map((s, n) => <li key={s.name}><button type="button" id={`stop-${n}`} onClick={() => go(n)}><i aria-hidden="true" /><span>{s.name}</span></button></li>)}
         </ol>
-        <small>Sample job</small>
+        <small>Recorded run</small>
       </div>
       <Terminal />
     </Stage>

@@ -33,7 +33,7 @@ export const STOPS = [.78, walk(MOMENT.plan), walk(MOMENT.read), walk(MOMENT.edi
 const at = (stop: number, p: number) => walk(p) - STOPS[stop];
 export const LINES: readonly (readonly number[])[] = [
   [0],
-  [0, .05, .09, .13, .16],
+  [0, .015, .03, .05, .07, .09, .115, .135],
   [0, .04, at(2, MOMENT.lit) - .02, at(2, MOMENT.lit) + .03],
   [0, .03, at(3, MOMENT.landed)],
   [at(4, MOMENT.failed), at(4, MOMENT.failed) + .06, at(4, MOMENT.fix) - .05, at(4, MOMENT.fix), at(4, MOMENT.passed) - .04],
